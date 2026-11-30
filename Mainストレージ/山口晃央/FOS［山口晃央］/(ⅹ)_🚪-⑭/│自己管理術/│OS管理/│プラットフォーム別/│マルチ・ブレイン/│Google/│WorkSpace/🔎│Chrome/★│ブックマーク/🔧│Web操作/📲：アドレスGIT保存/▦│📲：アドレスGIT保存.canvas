@@ -1,0 +1,106 @@
+{
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "text",
+      "text": "🌐 Chromeブラウザ\n（Chromebook）\n\n【ブックマークレット】\n・1行の固定コード（書き換え不要）\n・現在のURLとタイトルを取得して送信",
+      "x": -480,
+      "y": -60,
+      "width": 280,
+      "height": 160,
+      "color": "5"
+    },
+    {
+      "id": "n2",
+      "type": "text",
+      "text": "🪟 GAS Webアプリ（小窓UI）\n\n・.md限定検索（初期値：今日の日付）\n・複数ヒット時は候補リスト選択\n・0件／失敗時はエラー表示\n・サムネ＆説明文の確認と保存実行",
+      "x": -100,
+      "y": -80,
+      "width": 300,
+      "height": 200,
+      "color": "4"
+    },
+    {
+      "id": "n3",
+      "type": "text",
+      "text": "📊 Chrome便利化ハブ（スプシ）\n※コンテナバインド母艦\n\n・設定シート（Repo名など）\n・サムネルールシート\n（Gemini / Google AI / Claude等）",
+      "x": -100,
+      "y": 200,
+      "width": 300,
+      "height": 170,
+      "color": "3"
+    },
+    {
+      "id": "n4",
+      "type": "text",
+      "text": "🔑 GAS管理マスタ（既存スプシ）\n\n・GitHubトークンを一元管理\n・事後ロック式で安全に連携",
+      "x": -480,
+      "y": 200,
+      "width": 280,
+      "height": 140,
+      "color": "2"
+    },
+    {
+      "id": "n5",
+      "type": "text",
+      "text": "🐙 GitHub（ObsidianVault）\n\n・リポジトリ内の .md のみ検索\n・YAML直下／既存カード末尾に\n  崩れない1行HTMLカードを追記",
+      "x": 300,
+      "y": -80,
+      "width": 300,
+      "height": 180,
+      "color": "6"
+    },
+    {
+      "id": "n6",
+      "type": "text",
+      "text": "🚀 将来の拡張機能群\n（?mode=... で分岐追加）\n\n・同じスプシ＆GAS基盤に\n  他のChrome便利機能を順次追加",
+      "x": 300,
+      "y": 200,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "n1",
+      "fromSide": "right",
+      "toNode": "n2",
+      "toSide": "left",
+      "label": "URL・タイトルを渡して小窓を開く"
+    },
+    {
+      "id": "e2",
+      "fromNode": "n2",
+      "fromSide": "bottom",
+      "toNode": "n3",
+      "toSide": "top",
+      "label": "設定とサイト別サムネルール読込"
+    },
+    {
+      "id": "e3",
+      "fromNode": "n2",
+      "fromSide": "left",
+      "toNode": "n4",
+      "toSide": "top",
+      "label": "GitHubトークン取得"
+    },
+    {
+      "id": "e4",
+      "fromNode": "n2",
+      "fromSide": "right",
+      "toNode": "n5",
+      "toSide": "left",
+      "label": ".md検索・取得・1行HTML追記保存"
+    },
+    {
+      "id": "e5",
+      "fromNode": "n3",
+      "fromSide": "right",
+      "toNode": "n6",
+      "toSide": "left",
+      "label": "同一母艦に新機能を追加"
+    }
+  ]
+}

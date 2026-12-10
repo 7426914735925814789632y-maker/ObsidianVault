@@ -1,3 +1,6 @@
+---
+意味:
+---
 # SYSTEM_INDEX.md — 全体管理台帳（ObsidianVault統合版）
 
 本ファイルは `ObsidianVault` リポジトリ内で開発したツール・GAS・スクリプトを一元管理するための台帳です。

@@ -1,0 +1,22 @@
+{
+  "name": "ObsidianVault Auto-Dev OS",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
+  "postCreateCommand": "sudo npm install -g @google/clasp @google/gemini-cli",
+  "secrets": {
+    "GEMINI_API_KEY": {
+      "description": "Gemini CLI 用 API キー（任意：無料枠の Login with Google のみで始める場合は未設定で可）"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "MS-CEINTL.vscode-language-pack-ja"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.autoSave": "afterDelay",
+        "editor.tabSize": 2
+      }
+    }
+  }
+}

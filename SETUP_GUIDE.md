@@ -1,3 +1,6 @@
+---
+意味:
+---
 # SETUP_GUIDE.md — Chromebook ブラウザ完結・導入手順書（ObsidianVault統合版）
 
 Chromebook の Chrome ブラウザ操作だけで、既存の **`ObsidianVault`** リポジトリに「クラウドCLI駆動・丸投げ自動開発OS」を安全に同居させる手順書です。

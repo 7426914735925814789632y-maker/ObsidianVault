@@ -1,0 +1,88 @@
+{
+  "nodes": [
+    {
+      "id": "node-ui",
+      "type": "text",
+      "x": 0,
+      "y": 150,
+      "width": 280,
+      "height": 180,
+      "color": "4",
+      "text": "## 🎨 サイドパネル UI\n- ショートカット起動\n- タブ移動入力欄（数値）\n- Vault検索窓（初期値: 当日DFB）\n- 初回設定（PAT / Geminiキー）"
+    },
+    {
+      "id": "node-tab",
+      "type": "text",
+      "x": 400,
+      "y": 0,
+      "width": 300,
+      "height": 160,
+      "color": "5",
+      "text": "## 🗂️ 機能①：タブ操作\n- Enter: 割り込み（挿入）\n- Shift+Enter: 入れ替え（スワップ）\n- 10番以上の2桁対応\n- ピン留めタブ保護"
+    },
+    {
+      "id": "node-search",
+      "type": "text",
+      "x": 400,
+      "y": 240,
+      "width": 300,
+      "height": 180,
+      "color": "3",
+      "text": "## 🔍 検索・新規作成（ハイブリッド）\n- 今日DFBフォルダ: 毎回最新取得\n- Mainストレージ全体: キャッシュ検索\n- 未存在時: 🔎：「日付」.md 等を新規作成\n- YAMLフロントマター自動付与"
+    },
+    {
+      "id": "node-ai",
+      "type": "text",
+      "x": 820,
+      "y": 140,
+      "width": 300,
+      "height": 180,
+      "color": "6",
+      "text": "## 🤖 AI要約＆カード生成\n- 表示中DOMから本文・OGP抽出\n- Gemini APIでタイトル・要約生成\n- サムネ3段階フォールバック（空禁止）\n- 1行<table>カード組み立て"
+    },
+    {
+      "id": "node-github",
+      "type": "text",
+      "x": 820,
+      "y": 400,
+      "width": 300,
+      "height": 160,
+      "color": "2",
+      "text": "## ☁️ GitHub直接追記\n- プレビューなし即Push\n- フロントマター直下 / 既存カード直下へ挿入\n- キャッシュへ新規ファイルを即反映"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "fromNode": "node-ui",
+      "fromSide": "right",
+      "toNode": "node-tab",
+      "toSide": "left",
+      "label": "数値＋Enter / Shift+Enter"
+    },
+    {
+      "id": "edge-2",
+      "fromNode": "node-ui",
+      "fromSide": "right",
+      "toNode": "node-search",
+      "toSide": "left",
+      "label": "ファイル名検索・保存実行"
+    },
+    {
+      "id": "edge-3",
+      "fromNode": "node-search",
+      "fromSide": "right",
+      "toNode": "node-ai",
+      "toSide": "left",
+      "label": "保存先確定・ページ情報渡し"
+    },
+    {
+      "id": "edge-4",
+      "fromNode": "node-ai",
+      "fromSide": "bottom",
+      "toNode": "node-github",
+      "toSide": "top",
+      "label": "生成カード即追記（3秒以内）"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "nodes": [
+    {
+      "id": "govr_repo",
+      "type": "text",
+      "text": "## GitHub: GOVR (ObsidianVault)\n`Mainストレージ/山口晃央/`\n- 生データのみ保管（.md / .canvas）\n- コード配置: `apps/ai_vault_sync/`\n- 結合MDはコミットしない",
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 170,
+      "color": "5"
+    },
+    {
+      "id": "gh_actions",
+      "type": "text",
+      "text": "## GitHub Actions + Python\n- 定期実行: 毎日 AM 4:30 (JST)\n- 手動実行: workflow_dispatch\n- .md / .canvas のみ抽出\n- ブロック別に再帰結合（全約20分割）\n- 冒頭ツリー + `<file path>` 構造化\n- 送信後に一時ファイル破棄",
+      "x": 420,
+      "y": -20,
+      "width": 340,
+      "height": 210,
+      "color": "3"
+    },
+    {
+      "id": "gas_webapp",
+      "type": "text",
+      "text": "## GAS ウェブアプリ（受信窓口）\n- トークン認証（事後ロック式）\n- 同名ファイルを `setContent` 上書き\n- 今回送信一覧にない古いMDはゴミ箱へ\n- 重複ファイルを作らず最新1セット維持",
+      "x": 860,
+      "y": 0,
+      "width": 340,
+      "height": 170,
+      "color": "4"
+    },
+    {
+      "id": "gdrive_sync",
+      "type": "text",
+      "text": "## Google Drive（専用同期先）\n`GITHUB/ObsidianVaultリポジトリ/結合データ(GOVR)`\n- `FOS_<サブフォルダ名>.md`\n- `<最上位フォルダ名>.md`\n- 既存の生データフォルダとは完全分離",
+      "x": 1300,
+      "y": 0,
+      "width": 340,
+      "height": 170,
+      "color": "2"
+    },
+    {
+      "id": "ai_studio",
+      "type": "text",
+      "text": "## Google AI Studio\n- Driveピッカーから\n  `結合データ(GOVR)` フォルダごと\n  または必要ブロックを一括挿入",
+      "x": 1740,
+      "y": 15,
+      "width": 300,
+      "height": 140,
+      "color": "6"
+    },
+    {
+      "id": "rule_note",
+      "type": "text",
+      "text": "## 引き算・除外ルール\n- 完全結合版（FULL_VAULT_ALL）は作らない\n- 画像/PDF/.obsidian/直下単体ファイルは対象外\n- 4:00の混雑を避け4:30に実行",
+      "x": 420,
+      "y": 250,
+      "width": 340,
+      "height": 130,
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "govr_repo",
+      "fromSide": "right",
+      "toNode": "gh_actions",
+      "toSide": "left",
+      "label": "AM4:30 / 手動で .md と .canvas を読込"
+    },
+    {
+      "id": "e2",
+      "fromNode": "gh_actions",
+      "fromSide": "right",
+      "toNode": "gas_webapp",
+      "toSide": "left",
+      "label": "ブロック別に分割して HTTPS POST 送信"
+    },
+    {
+      "id": "e3",
+      "fromNode": "gas_webapp",
+      "fromSide": "right",
+      "toNode": "gdrive_sync",
+      "toSide": "left",
+      "label": "同名上書き保存＋不要ファイルをゴミ箱へ"
+    },
+    {
+      "id": "e4",
+      "fromNode": "gdrive_sync",
+      "fromSide": "right",
+      "toNode": "ai_studio",
+      "toSide": "left",
+      "label": "フォルダごと一括読み込み"
+    },
+    {
+      "id": "e5",
+      "fromNode": "rule_note",
+      "fromSide": "top",
+      "toNode": "gh_actions",
+      "toSide": "bottom",
+      "label": "除外・容量制限対策を適用"
+    }
+  ]
+}

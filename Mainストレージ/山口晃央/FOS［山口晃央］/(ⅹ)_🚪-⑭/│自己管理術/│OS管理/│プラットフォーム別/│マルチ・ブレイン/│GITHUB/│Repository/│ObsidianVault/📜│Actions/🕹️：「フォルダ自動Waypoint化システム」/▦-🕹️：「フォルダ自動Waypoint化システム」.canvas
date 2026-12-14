@@ -1,0 +1,152 @@
+{
+  "nodes": [
+    {
+      "id": "group-trigger",
+      "type": "group",
+      "x": -820,
+      "y": -280,
+      "width": 360,
+      "height": 420,
+      "color": "6",
+      "label": "トリガー（完全自動起動）"
+    },
+    {
+      "id": "node-trigger-push",
+      "type": "text",
+      "x": -790,
+      "y": -230,
+      "width": 300,
+      "height": 150,
+      "text": "### 1. Push時（リアルタイム）\n- `main` / `master` へのプッシュで起動\n- 新規フォルダ作成・他端末同期時\n- `[skip ci]` 付きコミットは無視（無限ループ防止）"
+    },
+    {
+      "id": "node-trigger-cron",
+      "type": "text",
+      "x": -790,
+      "y": -50,
+      "width": 300,
+      "height": 150,
+      "text": "### 2. 定期実行（取りこぼし防止）\n- `cron: '0 18 * * *'`\n- 毎日 **日本時間 03:00**（UTC 18:00）\n- `[skip ci]` の有無に関わらず必ず実行"
+    },
+    {
+      "id": "node-control-tower",
+      "type": "text",
+      "x": -360,
+      "y": -140,
+      "width": 320,
+      "height": 160,
+      "color": "4",
+      "text": "## 司令塔（ワークフロー）\n**[[🤖：organize.yml]]**\n(`.github/workflows/organize.yml`)\n\nGitHub Actions 上でPython環境を構築し、現場作業員を呼び出す"
+    },
+    {
+      "id": "group-worker",
+      "type": "group",
+      "x": 60,
+      "y": -440,
+      "width": 840,
+      "height": 740,
+      "color": "2",
+      "label": "現場作業員（スクリプト）：[[🤖：auto_organize.py]] (.github/scripts/auto_organize.py)"
+    },
+    {
+      "id": "node-step1",
+      "type": "text",
+      "x": 90,
+      "y": -390,
+      "width": 360,
+      "height": 190,
+      "text": "### Step 1. 対象フォルダの再帰検索\n- リポジトリ全体を**ボトムアップ**（下位階層から順）で走査\n- 先頭が `✅️` (`U+FE0F`含む) または `✅` のフォルダを検知\n- **除外:** `.git`, `.obsidian`, `.trash`, `.github`, `ToolBox`, `.devcontainer`, `apps`"
+    },
+    {
+      "id": "node-step2",
+      "type": "text",
+      "x": 510,
+      "y": -390,
+      "width": 360,
+      "height": 190,
+      "text": "### Step 2. ベース名の抽出\n- 先頭の `✅️` / `✅` を除去\n- 直後の半角・全角スペースもトリムして**「ベース名」**を確定\n- ベース名が空になる場合（記号のみ等）は安全のため**スキップ**"
+    },
+    {
+      "id": "node-step3",
+      "type": "text",
+      "x": 90,
+      "y": -140,
+      "width": 360,
+      "height": 230,
+      "text": "### Step 3. フォルダノート新規作成\n- 対象フォルダ直下に `[ベース名].md` を作成\n- 既存ファイルがある場合は上書きせず**スキップ**\n```markdown\n---\n意味: \nWaypoint: true\n---\n%% Waypoint %%\n```"
+    },
+    {
+      "id": "node-step4",
+      "type": "text",
+      "x": 510,
+      "y": -140,
+      "width": 360,
+      "height": 230,
+      "text": "### Step 4. 対象フォルダのリネーム\n- ノート作成後、対象フォルダ自身の名前を `[ベース名]` に変更\n- 先頭のチェックマークを消去\n- リネーム先に同名フォルダが既に存在する場合は重複防止のため**スキップ**"
+    },
+    {
+      "id": "node-step5",
+      "type": "text",
+      "x": 300,
+      "y": 130,
+      "width": 360,
+      "height": 140,
+      "color": "5",
+      "text": "### Step 5. 自動コミット＆プッシュ\n- 変更が発生した場合のみ実行\n- GitHub Actions Bot が `[skip ci]` 付きコミットを作成して自動プッシュ"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1",
+      "fromNode": "node-trigger-push",
+      "fromSide": "right",
+      "toNode": "node-control-tower",
+      "toSide": "left",
+      "label": "起動"
+    },
+    {
+      "id": "edge-2",
+      "fromNode": "node-trigger-cron",
+      "fromSide": "right",
+      "toNode": "node-control-tower",
+      "toSide": "left",
+      "label": "起動"
+    },
+    {
+      "id": "edge-3",
+      "fromNode": "node-control-tower",
+      "fromSide": "right",
+      "toNode": "group-worker",
+      "toSide": "left",
+      "label": "実行指示"
+    },
+    {
+      "id": "edge-4",
+      "fromNode": "node-step1",
+      "fromSide": "right",
+      "toNode": "node-step2",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-5",
+      "fromNode": "node-step2",
+      "fromSide": "bottom",
+      "toNode": "node-step3",
+      "toSide": "top"
+    },
+    {
+      "id": "edge-6",
+      "fromNode": "node-step3",
+      "fromSide": "right",
+      "toNode": "node-step4",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-7",
+      "fromNode": "node-step4",
+      "fromSide": "bottom",
+      "toNode": "node-step5",
+      "toSide": "top"
+    }
+  ]
+}

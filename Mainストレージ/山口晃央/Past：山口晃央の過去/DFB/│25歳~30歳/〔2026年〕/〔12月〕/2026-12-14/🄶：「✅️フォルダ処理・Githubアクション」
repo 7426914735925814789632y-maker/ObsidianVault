@@ -1,0 +1,76 @@
+---
+意味: 「✅️」付きフォルダの自動Waypoint化システムの実装内容と、GAi・Gemini・AGYを連携させた開発・記録の標準運用ルール
+---
+
+<table style="width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #555555; background-color: rgba(128, 128, 128, 0.12); border-radius: 14px; overflow: hidden; margin: 6px 0;"><tr><td style="border: none; padding: 10px 12px; vertical-align: middle; line-height: 1.35;"><a href="https://www.google.com/search?cs=1&hl=ja-JP&sxsrf=AKL5yDg5lTxoW-Qwdp4Jf6ZcBNzRM54kkQ%3A1797241851534&ved=0CA4Q2_wOahcKEwj4vv3Rz9KYAxUAAAAAHQAAAAAQSQ&mstk=AUtExfB_mjV5ioHx7Gc5xni1ZmEDxShIHzI1FXmnpLLfJm7BVaCkgcrlLoEnrY9BX4jLkm1DofFyl_SmMF5H5EuKeiTWPS7yGIFsmzMUHmFXc-rrHytOr9TPILDBsH9G9rgh1oaApcOaHb2-ZVFpjPH45_q0woz0GsKQes-K1tnn_9X_i1r0ZjPvfaZ9bOqCuGdy72B7ME-Y4ubRXw4S-clU4N-4e6mSxKljuNXrpn3ArOoY7F-NfsjckInAu3boCfknE5GFfzpKOKwXI2frLasyk2nMZGBvqWNwrGUuIHGaHWgmrxpA3dyWXXL7A_JZc5cLgemBXjChxxz9ZrMpGXLw_pk656jXkHSVnci5s8c5ktcH6h6qp2S_5pI&mtid=Yaofa-WrBbGovr0P746hoQw&csuir=1&aep=26&q=%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB%E3%81%8C%E3%80%8C%E2%9C%85%25EF%25B8%258F%E3%80%9C%E3%80%8D%E3%81%8B%E3%82%89%E5%A7%8B%E3%81%BE%E3%82%8B%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%81%AF%E3%80%81%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E5%86%85%E3%81%AB%E3%80%8C%E3%80%9C.md%E3%80%8D%E3%82%92%E4%BD%9C%E6%88%90%E3%81%97%E3%80%81%E6%9C%AC%E6%96%87%E3%81%AB%E3%80%8C%E6%84%8F%E5%91%B3%E3%83%97%E3%83%AD%E3%83%91%E3%83%86%E3%82%A3%EF%BC%88%E7%A9%BA%E6%AC%84%EF%BC%89%E3%80%8D%E3%81%A8%E3%80%8CWaypoint%3A+true%E3%80%8D%E3%81%A8%E3%81%84%E3%81%86%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9%E3%83%97%E3%83%AD%E3%83%91%E3%83%86%E3%82%A3%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%97%E3%80%81%E3%83%97%E3%83%AD%E3%83%91%E3%83%86%E3%82%A3%E4%BB%A5%E4%B8%8B%E6%9C%AC%E6%96%87%E3%81%AE%E4%B8%80%E8%A1%8C%E7%9B%AE%E3%81%AB%E3%80%8C%25%25+Waypoint+%25%25%E3%80%8D%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B%E3%81%93%E3%81%A7%E3%81%A8Obsidian%E3%81%A7%E3%81%AE%E8%AA%AD%E8%BE%BC%E3%81%BF%E6%99%82%E3%81%ABWaypoint%E3%83%97%E3%83%AD%E3%83%91%E3%83%86%E3%82%A3%E3%81%8C%E5%8B%95%E3%81%8F%E3%82%88%E3%81%86%E3%81%AB%E3%81%97%E3%81%9F%E3%81%84%E3%80%82%E4%B8%80%E9%80%A3%E3%81%AE%E4%BD%9C%E6%A5%AD%E3%81%8C%E7%B5%82%E3%82%8F%E3%81%A3%E3%81%9F%E3%82%89%E3%80%81%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E5%90%8D%E3%81%AE%E3%80%8C%E2%9C%85%25EF%25B8%258F%E3%80%8D%E3%82%92%E5%89%8A%E9%99%A4%E3%81%97%E3%81%A6%E3%80%81%E9%87%8D%E8%A4%87%E3%81%8C%E6%80%92%E3%82%89%E3%81%AA%E3%81%84%E3%82%88%E3%81%86%E3%81%AB%E3%81%97%E3%81%9F%E3%81%84%E3%80%82%E3%83%88%E3%83%AA%E3%82%AC%E3%83%BC%E3%81%AF%E3%80%81%E5%AE%9A%E6%9C%9F%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%81%A8%E3%80%81%E6%96%B0%E8%A6%8F%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E4%BD%9C%E6%88%90%E6%99%82%E3%81%A8%E3%81%8B%E3%81%A7%E3%81%84%E3%81%84%E3%81%8B%E3%81%AA&elids=CKzdxPGXwbDIGRAEGAQiEKTJ5r9Zx0j9NagJyBHbNUoyggEiAnRhKABCdAoubGZlLWR1bW15OjBhYjI5OTJkLTY4ZWQtNGVlNi04ZThkLTczMjk2ZmMwMGY2YxJCCkAvYm5zL3RhL2JvcmcvdGEvYm5zL2xlbnMtZnJvbnRlbmQtYXBpL3Byb2QubGVucy1mcm9udGVuZC1hcGkvMzA5WgQKAnRhOJGH1Ou-0pgDSANQBGCThNO_zrDC9Vx4AYABAQ%2CCKzdxPGXwbDIGRAFGAUiEJnpeUWy3YIYYdJ1QG3kFqoygQEiAnRhKAhCcwoubGZlLWR1bW15OmI2ZTRlMjJmLWFlNzQtNGI3My04NTAzLWU0MWJiYmZmYzNjZhJBCj8vYm5zL3RhL2JvcmcvdGEvYm5zL2xlbnMtZnJvbnRlbmQtYXBpL3Byb2QubGVucy1mcm9udGVuZC1hcGkvODlaBAoCdGE4xb2SyL_SmANIBFAEYJOE07_OsML1XHgBgAEB%2CCKzdxPGXwbDIGRAGGAYiEPdmp6sAvDqziKY60AWtfmkygQEiAnRhKAhCcwoubGZlLWR1bW15OmI2ZTRlMjJmLWFlNzQtNGI3My04NTAzLWU0MWJiYmZmYzNjZhJBCj8vYm5zL3RhL2JvcmcvdGEvYm5zL2xlbnMtZnJvbnRlbmQtYXBpL3Byb2QubGVucy1mcm9udGVuZC1hcGkvODlaBAoCdGE4jO3WqcPSmANIBVAEYJOE07_OsML1XHgBgAEB&udm=50" style="font-weight: 600; font-size: 0.9em; text-decoration: none;">ChromeAI：フォルダタイトル自動化プロセス（✅️フォルダのWaypoint自動生成）</a><br><span style="font-size: 0.78em; opacity: 0.8;">「✅️〜」フォルダ内にWaypoint設定済みの同タイトルMDを自動生成し、処理後に✅️を外す自動化プロセスのChromeAIブレストスレッド。</span><br><span style="font-size: 0.7em; opacity: 0.65;">🌐 www.google.com</span></td><td align="center" valign="middle" width="120" style="border: none; padding: 8px 12px 8px 0; text-align: center; vertical-align: middle;"><img src="https://www.google.com/s2/favicons?domain=www.google.com&sz=128" width="105" style="width: 105px; height: auto; border-radius: 8px; display: block; margin: 0 auto;"></td></tr></table>
+
+
+☞[[🕹️：「フォルダ自動Waypoint化システム」]]
+
+## 1. 今回実装・改修したシステム（`✅️` フォルダ自動Waypoint化）
+
+### 概要・トリガー
+リポジトリ内の `✅️`（異体字セレクタU+FE0F含む）または `✅` で始まるフォルダを自動検知し、フォルダノート生成とリネームを一括で行うシステム（コミットID: `cd5c3cc8`）。
+* **トリガー①（即時）**：`main` / `master` ブランチへのプッシュ時（同期時）
+* **トリガー②（定期）**：毎日深夜 3:00（日本時間 / UTC 18:00）
+* **手動実行トリガー**：不要のため廃止（完全自動のみ）
+
+### 所在・変更ファイル
+* **トリガー設定**：`.github/workflows/organize.yml`
+* **処理本体**：`.github/scripts/auto_organize.py`（`process_checkmark_folders()` 関数）
+* **管理台帳**：`SYSTEM_INDEX.md`
+
+### 仕様の勘所
+* **異体字と空白は自動除去しろ**：`✅️` と `✅` の両方に対応し、直後の半角・全角スペースも自動でトリムして `[ベース名]` を作る。
+* **作成してからリネームしろ**：先に `[ベース名].md`（下記テンプレート）を生成し、その後にフォルダ名を `[ベース名]` へ変更する。
+  ```markdown
+  ---
+  意味: 
+  Waypoint: true
+  ---
+  %% Waypoint %%
+  ```
+* **重複時は無理に上書きするな**：同名の `.md` ファイルやリネーム先フォルダが既に存在する場合はスキップしてエラーを防ぐ。
+* **無限ループとシステム領域を除外しろ**：コミット時の `[skip ci]` と `concurrency` 設定で二重起動を防ぎ、`.git`、`.obsidian`、`.trash`、`.github`、`Toolbox`、`apps` 等は走査対象から外す。
+
+---
+
+## 2. リポジトリ解説のフォルダ設計ルール（`｜ObsidianVault` 配下）
+
+GitHub上の `.github` 構造と1対1で対応させ、単体コード（ミクロ）とシステム全体（マクロ）を分離して管理する。
+
+```text
+📂 ｜ObsidianVault
+ ├── 📂 ｜Actions              ←【システム全体像・仕組み（🕹️）】
+ │    ├── 📄 ｜Actions.md
+ │    └── 📄 🕹️：「フォルダ自動Waypoint化システム」.md
+ ├── 📂 ⏲️│workflows           ←【.github/workflows の所在・解説（司令塔）】
+ │    ├── 📄 ⏲️│workflows.md
+ │    ├── 📄 🤖：organize.yml.md
+ │    └── 📄 🤖：create_uzu_page.yml〜.md
+ ├── 📂 ⛑️│scripts             ←【.github/scripts の所在・解説（実行部隊）】
+ │    ├── 📄 ⛑️│scripts.md
+ │    ├── 📄 🤖：auto_organize.py.md
+ │    └── 📄 🤖：create_uzu_page.py〜.md
+ └── 📄 ｜ObsidianVault.md
+```
+
+### 命名と記号の勘所
+* **`✅️` は新規フォルダ専用の使い捨てトリガーにしろ**：個別の `.md` ファイルの頭には `✅️` を付けず、フォルダノートを自動生成させたい新規フォルダの接頭辞にのみ使う。
+* **単体コードは `🤖：`、システム全体像は `🕹️：「」` で統一しろ**：ファイル単体の所在と機能は `🤖：[ファイル名].md`、複数ファイルが連携する仕組みは `🕹️：「[システム名]」.md` とする。
+
+---
+
+## 3. GAi × Gemini × AGY 連携ワークフロー（開発・保存の基準）
+
+### ツール別の役割分担（1秒判断ルール：「明日以降も開くか？」）
+* **GAi（Google AI）｜使い捨ての現場チャット**
+  * **0. 構想・壁打ち**：思いつきやスクショを雑に投げる起点。
+  * **3. 実装・監視（`👨‍💻` 役）**：セクションごとに新規チャットを開き、Gレンズで `agy` の画面を監視して実装〜Git反映までを完結させる（終わったら閉じる）。
+* **Gemini｜長期保存・拠点チャット（チャット名整理が可能）**
+  * **1. 要件整理・図解（`📝` 役）**：仕様の言語化や `.Canvas` 構成の設計。
+  * **2. 全体管理・進行（`♜` 役）**：全体設計図の保持、セクション分割、完了報告書の集約。
+
+### 運用の勘所
+* **AGYにはコードとGit操作だけをさせろ**：APIトークンと稼働時間を節約するため、AGYには人間向けの長文マニュアルを書かせず、実装・テスト・`SYSTEM_INDEX.md` 更新・`git push` のみに集中させる。
+* **マニュアル保存は原則「管制塔スキル＋手動コピペ」で回せ**：通常時のドキュメント追加（1〜3枚程度）はCodespacesを開かず、管制塔チャット（Gemini）のOS構築保存スキルで出力したMarkdownを手動で貼り付けて保存する。複数フォルダの新設や大量移動など複雑な構造変更時のみ `Codespaces + agy` を起動する。

@@ -3,7 +3,8 @@ import re
 import shutil
 from pathlib import Path
 
-IGNORE_DIRS = {'.git', '.github', '.obsidian', '.trash', 'ToolBox'}
+IGNORE_DIRS = {'.git', '.github', '.obsidian', '.trash', 'ToolBox', '.devcontainer', 'apps'}
+IGNORE_ROOT_FILES = {'GEMINI.md', 'SYSTEM_INDEX.md', 'SETUP_GUIDE.md', 'README.md'}
 
 def parse_md(content):
     match = re.match(r'^---\r?\n(.*?)\r?\n---\r?\n?(.*)$', content, re.DOTALL)
@@ -31,7 +32,11 @@ def build_md(yaml_text, body):
     return f"---\n{yaml_clean}\n---\n{body}"
 
 def is_ignored(path_obj):
-    return any(part in IGNORE_DIRS for part in path_obj.parts)
+    if any(part in IGNORE_DIRS for part in path_obj.parts):
+        return True
+    if len(path_obj.parts) == 1 and path_obj.name in IGNORE_ROOT_FILES:
+        return True
+    return False
 
 def has_waypoint_tag(body):
     return ("%% Waypoint %%" in body) or ("%% Begin Waypoint %%" in body)

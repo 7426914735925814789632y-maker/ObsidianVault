@@ -1,6 +1,3 @@
----
-意味:
----
 # SYSTEM_INDEX.md — 全体管理台帳（ObsidianVault統合版）
 
 本ファイルは `ObsidianVault` リポジトリ内で開発したツール・GAS・スクリプトを一元管理するための台帳です。
@@ -20,7 +17,7 @@ Gemini CLI は開発作業の開始時に本ファイルを確認し、完了時
 
 | ツール名 | 用途・概要 | 配置場所 | ステータス | GAS / スプレッドシート連携先 | 最終更新日 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| （サンプル）OS基盤テンプレート | ObsidianVault同居型 クラウド開発OS土台 | `/`（`.devcontainer/`, `GEMINI.md` 等） | `[DONE]` | なし（OS本体） | 2026-12-10 |
+| OS基盤（ObsidianVault自動開発OS） | ObsidianVault同居型 クラウド開発OS土台（`GEMINI.md`・`SETUP_GUIDE.md`・`.devcontainer/`・`apps/`・`.gitignore`・自動整形除外設定） | `/`（`.devcontainer/`, `GEMINI.md`, `SETUP_GUIDE.md`, `SYSTEM_INDEX.md`, `apps/`） | `[DONE]` | なし（OS本体・`clasp` / `gemini` CLI 認証済み） | 2026-12-14 |
 
 ---
 

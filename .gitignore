@@ -3,3 +3,12 @@
 .obsidian/cache/
 .trash/
 .DS_Store
+
+# クラウド自動開発OS（秘密情報・ビルド成果物の誤コミット防止）
+.env
+.env.*
+!.env.example
+.clasprc.json
+node_modules/
+dist/
+

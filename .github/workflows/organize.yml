@@ -5,15 +5,22 @@ on:
     branches:
       - main
       - master
+  schedule:
+    # 毎日深夜（日本時間 03:00 / UTC 18:00）に自動チェック
+    - cron: '0 18 * * *'
 
 permissions:
   contents: write
 
+concurrency:
+  group: auto-organize-vault
+  cancel-in-progress: false
+
 jobs:
   organize:
     runs-on: ubuntu-latest
-    # 無限ループ防止：Actions自身のコミットでは再起動しない
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    # 無限ループ防止：push時はActions自身のコミット（[skip ci]）では再起動しない（schedule時は常に実行）
+    if: github.event_name == 'schedule' || !contains(github.event.head_commit.message, '[skip ci]')
 
     steps:
       - name: Checkout repository
@@ -29,7 +36,7 @@ jobs:
 
       - name: Commit and push changes
         run: |
-          git config --local user.email "github-actions[bot]@://github.com"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add -A
           if ! git diff --staged --quiet; then

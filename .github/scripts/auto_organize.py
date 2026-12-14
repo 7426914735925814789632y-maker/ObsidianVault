@@ -5,6 +5,8 @@ from pathlib import Path
 
 IGNORE_DIRS = {'.git', '.github', '.obsidian', '.trash', 'ToolBox', '.devcontainer', 'apps'}
 IGNORE_ROOT_FILES = {'GEMINI.md', 'SYSTEM_INDEX.md', 'SETUP_GUIDE.md', 'README.md'}
+CHECKMARK_PREFIX_RE = re.compile(r'^\u2705\uFE0F?[\s\u3000]*')
+FOLDER_NOTE_TEMPLATE = "---\n意味: \nWaypoint: true\n---\n%% Waypoint %%\n"
 
 def parse_md(content):
     match = re.match(r'^---\r?\n(.*?)\r?\n---\r?\n?(.*)$', content, re.DOTALL)
@@ -63,32 +65,40 @@ def find_dest_folder(target_name, all_dirs):
 
     return None
 
-def main():
-    root = Path(".")
-
-    # ---------------------------------------------------------
-    # 1. ✅️ で始まるフォルダの処理（フォルダノート作成＆✅️削除）
-    # ---------------------------------------------------------
+def process_checkmark_folders(root: Path):
+    """「✅️」(U+FE0F含む) または「✅」で始まるフォルダを再帰的に整理する。"""
     for dirpath, dirnames, _ in os.walk(root, topdown=False):
         p_dir = Path(dirpath)
         if is_ignored(p_dir):
             continue
         for dname in dirnames:
-            if dname.startswith("✅️") or dname.startswith("✅"):
-                clean_name = re.sub(r'^✅️?\s*', '', dname)
-                if not clean_name:
-                    continue
-                old_dir = p_dir / dname
-                new_dir = p_dir / clean_name
-                if not new_dir.exists():
-                    old_dir.rename(new_dir)
-                else:
-                    new_dir = old_dir
+            if not dname.startswith("\u2705"):
+                continue
+            old_dir = p_dir / dname
+            if is_ignored(old_dir):
+                continue
 
-                note_path = new_dir / f"{new_dir.name}.md"
-                if not note_path.exists():
-                    initial_content = "---\n意味: \nWaypoint: true\n---\n\n%% Waypoint %%\n"
-                    note_path.write_text(initial_content, encoding="utf-8")
+            base_name = CHECKMARK_PREFIX_RE.sub("", dname)
+            if not base_name or base_name in (".", ".."):
+                continue
+
+            # 1. フォルダ直下に「[ベース名].md」を作成（既存の場合は上書きせずスキップ）
+            note_path = old_dir / f"{base_name}.md"
+            if not note_path.exists():
+                note_path.write_text(FOLDER_NOTE_TEMPLATE, encoding="utf-8")
+
+            # 2. フォルダ名を「[ベース名]」にリネーム（同名フォルダが存在する場合はスキップ）
+            new_dir = p_dir / base_name
+            if not new_dir.exists():
+                old_dir.rename(new_dir)
+
+def main():
+    root = Path(".")
+
+    # ---------------------------------------------------------
+    # 1. ✅️ / ✅ で始まるフォルダの処理（フォルダノート作成＆✅️削除）
+    # ---------------------------------------------------------
+    process_checkmark_folders(root)
 
     # ---------------------------------------------------------
     # 2. 全MDの初期整備（既成フォルダノート救済 ＆ 「意味」補完）

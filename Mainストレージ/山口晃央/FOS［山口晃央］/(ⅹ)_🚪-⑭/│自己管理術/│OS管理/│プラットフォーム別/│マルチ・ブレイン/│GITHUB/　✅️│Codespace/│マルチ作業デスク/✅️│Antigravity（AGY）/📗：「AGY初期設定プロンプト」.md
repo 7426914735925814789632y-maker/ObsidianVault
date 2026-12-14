@@ -1,5 +1,5 @@
 ---
-意味: 新しく作成したGitHub Codespaces環境に対し、Obsidian Canvasビューア（外部画像対応・文字サイズ最適化パッチ適用済み）を一発で構築するためのAGY用セットアップ指示書。
+意味: 新しく作成したGitHub Codespaces環境(仮想作業デスク)に対し、Obsidian Canvasビューア等のプラグインを一発で初期設定するためのAGY用セットアップ指示書。
 ---
 
 # Codespaces 初期セットアップ指示書（AGY用）

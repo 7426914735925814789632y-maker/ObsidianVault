@@ -1,0 +1,2 @@
+youtube-comment-downloader>=0.1.84
+requests>=2.31.0

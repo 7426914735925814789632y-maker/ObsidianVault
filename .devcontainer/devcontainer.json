@@ -1,7 +1,7 @@
 {
   "name": "ObsidianVault Auto-Dev OS",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
-  "postCreateCommand": "sudo npm install -g @google/clasp @google/gemini-cli",
+  "postCreateCommand": "sudo npm install -g @google/clasp @google/gemini-cli && sudo apt-get update && sudo apt-get install -y python3-pip && pip3 install --user --break-system-packages -r apps/youtube-comment-exporter/requirements.txt",
   "secrets": {
     "GEMINI_API_KEY": {
       "description": "Gemini CLI 用 API キー（任意：無料枠の Login with Google のみで始める場合は未設定で可）"

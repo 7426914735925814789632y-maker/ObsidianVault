@@ -19,10 +19,18 @@ Gemini CLI は開発作業の開始時に本ファイルを確認し、完了時
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | OS基盤（ObsidianVault自動開発OS） | ObsidianVault同居型 クラウド開発OS土台（`GEMINI.md`・`SETUP_GUIDE.md`・`.devcontainer/`・`apps/`・`.gitignore`・自動整形除外設定） | `/`（`.devcontainer/`, `GEMINI.md`, `SETUP_GUIDE.md`, `SYSTEM_INDEX.md`, `apps/`） | `[DONE]` | なし（OS本体・`clasp` / `gemini` CLI 認証済み） | 2026-12-14 |
 | ObsidianVault自動整理（✅️フォルダ自動整理統合） | `✅️` / `✅` 付きフォルダの自動ノート作成・リネームおよび Vault 内プロパティ自動整理（push時＋毎日JST 03:00定期実行） | `.github/scripts/auto_organize.py`, `.github/workflows/organize.yml` | `[DONE]` | なし（GitHub Actions 自動実行） | 2026-12-14 |
+| YouTubeコメントMarkdown出力ツール | APIキー不要（`youtube-comment-downloader`）でYouTube動画のコメント全件を親子階層構造つき `.md` ファイルに保存するPython CLIツール | `apps/youtube-comment-exporter/` | `[DONE]` | なし（ローカルPython実行） | 2026-12-15 |
 
 ---
 
 ## ツール別詳細メモ（AI追記用テンプレート）
+
+### `youtube-comment-exporter`
+- **概要：** YouTube動画のURL（または動画ID）を指定し、APIキー不要でコメント全件を親コメント＋返信の階層構造を保ったまま `YYYY-MM-DD_動画タイトル.md` 形式で保存するPythonスクリプト。コマンドライン引数・対話入力の両方に対応。
+- **配置場所：** `apps/youtube-comment-exporter/`（本体：`export_comments.py`、依存：`requirements.txt`、説明書：`README.md`、デフォルト出力先：`output/`）
+- **ステータス：** `[DONE]`（公開動画で全件取得・階層化・対話入力の動作確認済み・`.devcontainer/devcontainer.json` に自動インストール設定追記済み）
+- **連携先（GAS Script ID / Spreadsheet）：** なし
+- **注意事項・引き継ぎメモ：** Codespaces 再作成時は `.devcontainer/devcontainer.json` の `postCreateCommand` により `python3-pip` と `requirements.txt` が自動インストールされる。別環境では `pip3 install -r apps/youtube-comment-exporter/requirements.txt` を実行する。
 
 ### `<ツール名>`
 - **概要：** 

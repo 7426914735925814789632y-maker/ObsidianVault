@@ -76,27 +76,79 @@
         </div>
       </section>
 
-      <!-- 機能②：Obsidian保存（工程①プレースホルダ） -->
+      <!-- 機能②：Obsidian保存（AI要約カード化＆GitHub直接追記） -->
       <section class="card" aria-labelledby="obsidian-save-heading">
         <div class="section-header">
-          <h2 id="obsidian-save-heading" class="section-title">Obsidian 保存（検索）</h2>
-          <span class="badge">工程②で実装予定</span>
+          <div class="section-title-group">
+            <h2 id="obsidian-save-heading" class="section-title">Obsidian 保存（AIカード追記）</h2>
+            <span class="badge badge-accent">機能②</span>
+          </div>
+          <button
+            id="refresh-vault-cache-btn"
+            type="button"
+            class="btn btn-icon"
+            title="Mainストレージ全体のファイル一覧キャッシュを更新"
+          >
+            ↻ 更新
+          </button>
+        </div>
+
+        <div class="vault-meta-bar">
+          <span id="vault-cache-meta" class="helper-note">キャッシュ確認中...</span>
+          <span id="vault-today-meta" class="helper-note"></span>
         </div>
 
         <div class="form-field">
-          <label for="obsidian-search-input" class="field-label">保存先ノートを検索</label>
+          <div class="field-label-row">
+            <label for="obsidian-search-input" class="field-label">保存先ノートを検索（↑↓選択 / Enter即保存）</label>
+          </div>
           <input
             id="obsidian-search-input"
             type="search"
             autocomplete="off"
+            spellcheck="false"
             class="text-input"
-            placeholder="ノート名・パスを入力（工程②でGitHub検索と接続）"
+            placeholder="ファイル名・パスで検索（既定: 当日 YYYY-MM-DD.md）"
+            aria-describedby="clip-status-banner"
           />
         </div>
 
-        <p class="helper-note">
-          ショートカットキーで閉じた状態からもこの検索窓へフォーカスできることを確認できます。
-        </p>
+        <ul id="vault-results-list" class="vault-results-list" aria-label="保存先ノート候補一覧"></ul>
+
+        <!-- 当日DFBフォルダへの新規作成オプション -->
+        <div class="new-note-box">
+          <div class="new-note-header">
+            <span class="field-label">当日フォルダへ新規作成して保存</span>
+          </div>
+          <button id="create-default-note-btn" type="button" class="btn btn-secondary-full">
+            ＋ <span id="default-new-note-label">🔎：「YYYY-MM-DD」.md</span> を新規作成
+          </button>
+          <div class="custom-new-note-row">
+            <input
+              id="custom-new-note-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              class="text-input"
+              placeholder="任意名で新規作成（.md自動付与）"
+            />
+            <button id="create-custom-note-btn" type="button" class="btn btn-primary">作成保存</button>
+          </div>
+        </div>
+
+        <div id="clip-status-banner" class="status-banner clip-status-banner" role="status" aria-live="polite" data-tone="info">
+          <span id="clip-status-text">候補を選んで Enter またはクリックで即座にAI要約＆GitHub保存します。</span>
+          <a
+            id="clip-result-link"
+            class="clip-result-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            GitHubで開く ↗
+          </a>
+        </div>
 
         <div class="shortcut-row">
           <span class="helper-note">ショートカット変更: <code>chrome://extensions/shortcuts</code></span>

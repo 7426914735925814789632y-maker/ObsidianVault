@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Obsidian Tab Clipper</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="app-title-group">
+          <img src="icons/icon48.png" alt="" class="app-logo" />
+          <h1 class="app-title">Obsidian Tab Clipper</h1>
+        </div>
+        <div class="header-actions">
+          <span id="header-settings-badge" class="badge">未設定</span>
+          <button
+            id="open-settings-btn"
+            type="button"
+            class="btn btn-icon"
+            aria-label="設定を開く"
+            title="初期設定を開く"
+          >
+            ⚙ 設定
+          </button>
+        </div>
+      </header>
+
+      <!-- 機能①：タブの番号指定移動 -->
+      <section class="card" aria-labelledby="tab-mover-heading">
+        <div class="section-header">
+          <h2 id="tab-mover-heading" class="section-title">タブの番号指定移動</h2>
+          <span class="badge badge-accent">機能①</span>
+        </div>
+
+        <div class="tab-summary-bar">
+          <span id="tab-position-summary" class="tab-summary-primary">読み込み中...</span>
+          <span id="tab-pinned-summary" class="tab-summary-sub"></span>
+        </div>
+
+        <div class="mover-input-group">
+          <div class="field-label-row">
+            <label for="tab-position-input" class="field-label">移動先の番号（1始まり・2桁対応）</label>
+          </div>
+          <input
+            id="tab-position-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            spellcheck="false"
+            class="text-input mover-number-input"
+            placeholder="例: 12"
+            aria-describedby="tab-mover-status"
+          />
+          <div class="button-row">
+            <button id="insert-tab-btn" type="button" class="btn btn-primary">
+              割り込み <span class="kbd-hint">(Enter)</span>
+            </button>
+            <button id="swap-tab-btn" type="button" class="btn">
+              入れ替え <span class="kbd-hint">(Shift+Enter)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="tab-mover-status" class="status-banner" role="status" aria-live="polite" data-tone="info">
+          番号を入力して Enter（割り込み）または Shift+Enter（入れ替え）
+        </div>
+
+        <div class="tab-list-wrapper">
+          <div class="tab-list-header">
+            <span>現在ウィンドウのタブ状況</span>
+            <span>クリックで番号をセット</span>
+          </div>
+          <ul id="tab-list" class="tab-list" aria-label="現在ウィンドウのタブ一覧"></ul>
+        </div>
+      </section>
+
+      <!-- 機能②：Obsidian保存（工程①プレースホルダ） -->
+      <section class="card" aria-labelledby="obsidian-save-heading">
+        <div class="section-header">
+          <h2 id="obsidian-save-heading" class="section-title">Obsidian 保存（検索）</h2>
+          <span class="badge">工程②で実装予定</span>
+        </div>
+
+        <div class="form-field">
+          <label for="obsidian-search-input" class="field-label">保存先ノートを検索</label>
+          <input
+            id="obsidian-search-input"
+            type="search"
+            autocomplete="off"
+            class="text-input"
+            placeholder="ノート名・パスを入力（工程②でGitHub検索と接続）"
+          />
+        </div>
+
+        <p class="helper-note">
+          ショートカットキーで閉じた状態からもこの検索窓へフォーカスできることを確認できます。
+        </p>
+
+        <div class="shortcut-row">
+          <span class="helper-note">ショートカット変更: <code>chrome://extensions/shortcuts</code></span>
+          <button id="copy-shortcuts-url-btn" type="button" class="btn btn-icon">URLコピー</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 初回設定モーダル -->
+    <div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-dialog">
+        <div class="section-header">
+          <h2 id="settings-modal-title" class="section-title">初期設定（端末ローカル保存）</h2>
+          <span id="modal-settings-badge" class="badge">未設定</span>
+        </div>
+
+        <form id="settings-form" class="settings-form" novalidate>
+          <div class="form-field">
+            <div class="field-label-row">
+              <label for="setting-github-pat" class="field-label">GitHub PAT</label>
+              <span id="status-github-pat" class="badge">未設定</span>
+            </div>
+            <input
+              id="setting-github-pat"
+              name="githubPat"
+              type="password"
+              autocomplete="off"
+              class="text-input"
+              placeholder="Fine-grained PAT を入力"
+            />
+          </div>
+
+          <div class="form-field">
+            <div class="field-label-row">
+              <label for="setting-github-repo" class="field-label">対象リポジトリ</label>
+              <span id="status-github-repo" class="badge">未設定</span>
+            </div>
+            <input
+              id="setting-github-repo"
+              name="githubRepo"
+              type="text"
+              autocomplete="off"
+              class="text-input"
+              placeholder="owner/ObsidianVault"
+            />
+          </div>
+
+          <div class="form-field">
+            <div class="field-label-row">
+              <label for="setting-github-branch" class="field-label">対象ブランチ</label>
+              <span id="status-github-branch" class="badge">未設定</span>
+            </div>
+            <input
+              id="setting-github-branch"
+              name="githubBranch"
+              type="text"
+              autocomplete="off"
+              class="text-input"
+              placeholder="main"
+            />
+          </div>
+
+          <div class="form-field">
+            <div class="field-label-row">
+              <label for="setting-gemini-key" class="field-label">Gemini APIキー</label>
+              <span id="status-gemini-key" class="badge">未設定</span>
+            </div>
+            <input
+              id="setting-gemini-key"
+              name="geminiApiKey"
+              type="password"
+              autocomplete="off"
+              class="text-input"
+              placeholder="Gemini APIキーを入力"
+            />
+          </div>
+
+          <div class="form-field">
+            <div class="field-label-row">
+              <label for="setting-gemini-model" class="field-label">Gemini モデル名</label>
+              <span id="status-gemini-model" class="badge">未設定</span>
+            </div>
+            <input
+              id="setting-gemini-model"
+              name="geminiModel"
+              type="text"
+              list="gemini-model-presets"
+              autocomplete="off"
+              class="text-input"
+              placeholder="gemini-2.5-flash"
+            />
+            <datalist id="gemini-model-presets">
+              <option value="gemini-2.5-flash"></option>
+              <option value="gemini-2.5-pro"></option>
+              <option value="gemini-2.0-flash"></option>
+            </datalist>
+          </div>
+
+          <div id="settings-save-status" class="status-banner" role="status" aria-live="polite" data-tone="info">
+            秘密情報はこの端末のブラウザ内（chrome.storage.local）にのみ保存されます。
+          </div>
+
+          <div class="form-actions">
+            <button id="close-settings-btn" type="button" class="btn">閉じる</button>
+            <button id="save-settings-btn" type="submit" class="btn btn-primary">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

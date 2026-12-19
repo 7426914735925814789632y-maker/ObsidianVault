@@ -1,88 +1,132 @@
 {
   "nodes": [
     {
-      "id": "node-ui",
+      "id": "node-local",
       "type": "text",
       "x": 0,
-      "y": 150,
-      "width": 280,
-      "height": 180,
+      "y": 260,
+      "width": 310,
+      "height": 200,
       "color": "4",
-      "text": "## 🎨 サイドパネル UI\n- ショートカット起動\n- タブ移動入力欄（数値）\n- Vault検索窓（初期値: 当日DFB）\n- 初回設定（PAT / Geminiキー）"
+      "text": "## 💻 ChromeOS ローカル実行環境\n- パス: `マイファイル > MyData > Chromeプラグイン > obsidian-tab-clipper`\n- 読み込み: `chrome://extensions/`（デベロッパーモードON）\n- 端末鍵保存: `chrome.storage.local`\n  - GitHub PAT / Repo / Branch\n  - Gemini APIキー / モデル名"
     },
     {
-      "id": "node-tab",
+      "id": "node-ext",
       "type": "text",
       "x": 400,
-      "y": 0,
-      "width": 300,
-      "height": 160,
+      "y": 140,
+      "width": 330,
+      "height": 280,
       "color": "5",
-      "text": "## 🗂️ 機能①：タブ操作\n- Enter: 割り込み（挿入）\n- Shift+Enter: 入れ替え（スワップ）\n- 10番以上の2桁対応\n- ピン留めタブ保護"
+      "text": "## 🧩 Obsidian Tab Clipper（サイドパネル）\n- **ショートカット3種**\n  - 開閉 / `Alt+Shift+T` / `Alt+Shift+S`\n- **機能①：タブ操作（10個以上対応）**\n  - `Enter`: 割り込み移動\n  - `Shift+Enter`: 入れ替え\n  - `Ctrl+Enter`: ジャンプ切替\n- **機能②：AIカード追記（ノータイム）**\n  - ハイブリッド検索（当日生＋全体キャッシュ）\n  - Geminiチャット規格化タイトル保持\n  - 3段階サムネ＋1行HTMLカード"
     },
     {
-      "id": "node-search",
+      "id": "node-master",
       "type": "text",
-      "x": 400,
-      "y": 240,
-      "width": 300,
+      "x": 0,
+      "y": 540,
+      "width": 310,
       "height": 180,
       "color": "3",
-      "text": "## 🔍 検索・新規作成（ハイブリッド）\n- 今日DFBフォルダ: 毎回最新取得\n- Mainストレージ全体: キャッシュ検索\n- 未存在時: 🔎：「日付」.md 等を新規作成\n- YAMLフロントマター自動付与"
+      "text": "## 📊 GAS管理マスタ（Google Sheets）\n- `MASTER_KEYS`: 鍵・共通設定（15行）\n- `SYSTEM_SHEETS`: 稼働スプシ台帳（4件）\n  - GAS管理マスタ / UZU_Log / 習慣_Log / 家計簿_Log\n- `README_運用ルール`: AI参照規約"
     },
     {
-      "id": "node-ai",
+      "id": "node-gemini",
       "type": "text",
-      "x": 820,
-      "y": 140,
+      "x": 830,
+      "y": 40,
       "width": 300,
-      "height": 180,
+      "height": 170,
       "color": "6",
-      "text": "## 🤖 AI要約＆カード生成\n- 表示中DOMから本文・OGP抽出\n- Gemini APIでタイトル・要約生成\n- サムネ3段階フォールバック（空禁止）\n- 1行<table>カード組み立て"
+      "text": "## ✨ Gemini API（Google AI Studio）\n- 無料枠のみ（請求先・クレカ未設定）\n- 既定モデル: `gemini-3.5-flash-lite`\n- 予備: `gemini-3.8-flash`\n- 役割: ページ要約1〜2行・新規MDの`意味:`生成"
     },
     {
-      "id": "node-github",
+      "id": "node-gh-data",
       "type": "text",
-      "x": 820,
-      "y": 400,
-      "width": 300,
-      "height": 160,
+      "x": 830,
+      "y": 280,
+      "width": 330,
+      "height": 220,
       "color": "2",
-      "text": "## ☁️ GitHub直接追記\n- プレビューなし即Push\n- フロントマター直下 / 既存カード直下へ挿入\n- キャッシュへ新規ファイルを即反映"
+      "text": "## ☁️ GitHub: ObsidianVault（データ領域）\n- パス: `Mainストレージ/`（`main`）\n- 当日DFB: 毎回リアルタイム取得\n- 全体 `.md`（約12,600件）: キャッシュ検索\n- 新規MD先頭YAML: `意味` / `Created` / `Updated`\n- 既存MD: `Updated`更新＋カード直下追記"
+    },
+    {
+      "id": "node-gh-apps",
+      "type": "text",
+      "x": 400,
+      "y": 540,
+      "width": 330,
+      "height": 180,
+      "color": "1",
+      "text": "## 🛠️ GitHub: ObsidianVault（開発領域）\n- パス: `apps/obsidian-tab-clipper/`\n- `Mainストレージ/` と完全分離\n- 開発・改修: Codespaces ＋ `agy`\n- 更新時: 左ツリー右クリックで単体DL"
+    },
+    {
+      "id": "node-obsidian",
+      "type": "text",
+      "x": 1260,
+      "y": 280,
+      "width": 260,
+      "height": 160,
+      "color": "5",
+      "text": "## 📓 Obsidian 本体\n- Termux 同期で `main` を受信\n- DFB / 関連ノートに1行カード表示\n- ※GDriveミラー側からは直接編集NG"
     }
   ],
   "edges": [
     {
-      "id": "edge-1",
-      "fromNode": "node-ui",
+      "id": "e1",
+      "fromNode": "node-local",
       "fromSide": "right",
-      "toNode": "node-tab",
+      "toNode": "node-ext",
       "toSide": "left",
-      "label": "数値＋Enter / Shift+Enter"
+      "label": "常時読み込み・鍵供給"
     },
     {
-      "id": "edge-2",
-      "fromNode": "node-ui",
-      "fromSide": "right",
-      "toNode": "node-search",
-      "toSide": "left",
-      "label": "ファイル名検索・保存実行"
+      "id": "e2",
+      "fromNode": "node-master",
+      "fromSide": "top",
+      "toNode": "node-local",
+      "toSide": "bottom",
+      "label": "初回設定・再読込時の控えコピペ"
     },
     {
-      "id": "edge-3",
-      "fromNode": "node-search",
+      "id": "e3",
+      "fromNode": "node-ext",
       "fromSide": "right",
-      "toNode": "node-ai",
+      "toNode": "node-gemini",
       "toSide": "left",
-      "label": "保存先確定・ページ情報渡し"
+      "label": "本文・タイトル渡し → 要約取得"
     },
     {
-      "id": "edge-4",
-      "fromNode": "node-ai",
-      "fromSide": "bottom",
-      "toNode": "node-github",
-      "toSide": "top",
-      "label": "生成カード即追記（3秒以内）"
+      "id": "e4",
+      "fromNode": "node-ext",
+      "fromSide": "right",
+      "toNode": "node-gh-data",
+      "toSide": "left",
+      "label": "検索・新規作成・1行カード即Push"
+    },
+    {
+      "id": "e5",
+      "fromNode": "node-gh-apps",
+      "fromSide": "left",
+      "toNode": "node-local",
+      "toSide": "bottom",
+      "label": "更新時のみCodespacesから単体DL・上書き"
+    },
+    {
+      "id": "e6",
+      "fromNode": "node-gh-data",
+      "fromSide": "right",
+      "toNode": "node-obsidian",
+      "toSide": "left",
+      "label": "git pull（Termux同期）"
+    },
+    {
+      "id": "e7",
+      "fromNode": "node-master",
+      "fromSide": "right",
+      "toNode": "node-gh-apps",
+      "toSide": "left",
+      "label": "AI開発時の共通設定参照"
     }
   ]
 }

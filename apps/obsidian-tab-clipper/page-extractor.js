@@ -56,8 +56,65 @@ function extractDomMetadataInPage(maxChars) {
     .trim()
     .slice(0, maxChars);
 
+  const extractGeminiSelectedTitle = () => {
+    if ((location.hostname || '').toLowerCase() !== 'gemini.google.com') {
+      return '';
+    }
+
+    const ignoredTitles = /^(?:Google\s+Gemini|Gemini|新しいチャット|New\s+chat)$/i;
+    const pickValidText = (el) => {
+      if (!el) return '';
+      const text = (el.textContent || '')
+        .replace(/[\r\n\t]+/g, ' ')
+        .trim();
+      if (!text || text.length > 200 || ignoredTitles.test(text)) {
+        return '';
+      }
+      return text;
+    };
+
+    const selectedSelectors = [
+      '[data-test-id="conversation"].selected .conversation-title',
+      '.conversation.selected .conversation-title',
+      'a.selected .conversation-title',
+      '[aria-current="page"] .conversation-title',
+      '[aria-selected="true"] .conversation-title',
+      'top-bar-actions [data-test-id="conversation-title"]',
+      'header [data-test-id="conversation-title"]',
+      '.conversation-title-container .conversation-title',
+    ];
+
+    for (const selector of selectedSelectors) {
+      const val = pickValidText(document.querySelector(selector));
+      if (val) {
+        return val;
+      }
+    }
+
+    // URL のチャットIDに一致するサイドバーのリンク要素からタイトルを取得（他チャット誤取得を防止）
+    const pathMatch = (location.pathname || '').match(/\/(?:app|gem\/[^/]+)\/([A-Za-z0-9_-]+)/);
+    if (pathMatch?.[1]) {
+      const chatId = pathMatch[1];
+      const links = document.querySelectorAll('a[href]');
+      for (const link of links) {
+        const href = link.getAttribute('href') || '';
+        if (!href.includes(chatId)) {
+          continue;
+        }
+        const titleEl = link.querySelector('.conversation-title') || link;
+        const val = pickValidText(titleEl);
+        if (val) {
+          return val;
+        }
+      }
+    }
+
+    return '';
+  };
+
   return {
     documentTitle: (document.title || '').trim(),
+    geminiSelectedTitle: extractGeminiSelectedTitle(),
     ogImage,
     twitterImage,
     metaDescription,
@@ -118,6 +175,9 @@ export async function extractActiveTabPageInfo({
     tabId: activeTab.id,
     url,
     title: fallbackTitle || url,
+    tabTitle: fallbackTitle,
+    documentTitle: '',
+    geminiSelectedTitle: '',
     ogImage: null,
     twitterImage: null,
     metaDescription: '',
@@ -142,10 +202,16 @@ export async function extractActiveTabPageInfo({
     }
 
     const hasContent = Boolean(extracted.bodyText || extracted.metaDescription || extracted.ogImage || extracted.twitterImage);
+    const documentTitle = String(extracted.documentTitle || '').trim();
+    const geminiSelectedTitle = String(extracted.geminiSelectedTitle || '').trim();
+
     return {
       tabId: activeTab.id,
       url,
-      title: extracted.documentTitle || fallbackTitle || url,
+      title: documentTitle || fallbackTitle || url,
+      tabTitle: fallbackTitle,
+      documentTitle,
+      geminiSelectedTitle,
       ogImage: extracted.ogImage || null,
       twitterImage: extracted.twitterImage || null,
       metaDescription: extracted.metaDescription || '',

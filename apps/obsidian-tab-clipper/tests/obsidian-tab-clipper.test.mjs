@@ -25,7 +25,15 @@ import {
   loadSettings,
   normalizeSettings,
 } from '../storage.js';
-import { summarizePageWithGemini } from '../gemini-api.js';
+import {
+  isGeminiChatUrl,
+  isGenericGeminiTitle,
+  parseGeminiSummaryJson,
+  resolveGeminiPreservedTitle,
+  stripGeminiTitleSuffix,
+  summarizePageWithGemini,
+} from '../gemini-api.js';
+import { extractActiveTabPageInfo } from '../page-extractor.js';
 import { getTodayDfbDirPath, getTodayJstIsoDate } from '../date-path.js';
 import { searchHybridVaultFiles } from '../vault-search.js';
 import { decodeBase64ToUtf8, encodeUtf8ToBase64, saveCardToGitHubFile } from '../github-api.js';
@@ -513,4 +521,268 @@ test('回帰確認: date-path / vault-search / thumbnail / github-api 409リト�
 
   assert.equal(saved.retried, true);
   assert.equal(putAttempts, 2);
+});
+
+/* ============================================================================
+ * 5. Gemini チャット保存時の規格化タイトル保持・サフィックス除去・フォールバック
+ * ========================================================================== */
+
+test('stripGeminiTitleSuffix: 末尾の固定サフィックスのみ除去し絵文字・記号を1文字も削らず保持する', () => {
+  assert.equal(
+    stripGeminiTitleSuffix('📝：「Obsidian連携＆タブ操作Chrome拡張」 - Google Gemini'),
+    '📝：「Obsidian連携＆タブ操作Chrome拡張」'
+  );
+  assert.equal(
+    stripGeminiTitleSuffix('♜：「全体管制塔」 - Gemini'),
+    '♜：「全体管制塔」'
+  );
+  assert.equal(
+    stripGeminiTitleSuffix('👨‍💻-①：「自動開発OS構築」 – Google Gemini'),
+    '👨‍💻-①：「自動開発OS構築」'
+  );
+  assert.equal(
+    stripGeminiTitleSuffix('👨‍💻-①：「自動開発OS構築」 | Gemini'),
+    '👨‍💻-①：「自動開発OS構築」'
+  );
+  assert.equal(
+    stripGeminiTitleSuffix('✅️：「テスト」｜Google Gemini'),
+    '✅️：「テスト」'
+  );
+  // タイトル途中の "Gemini" や末尾サフィックス無しはそのまま保持
+  assert.equal(
+    stripGeminiTitleSuffix('📝：「Gemini API連携」 - Google Gemini'),
+    '📝：「Gemini API連携」'
+  );
+  assert.equal(
+    stripGeminiTitleSuffix('📝：「Obsidian連携＆タブ操作Chrome拡張」'),
+    '📝：「Obsidian連携＆タブ操作Chrome拡張」'
+  );
+  assert.equal(stripGeminiTitleSuffix('My-Gemini'), 'My-Gemini');
+});
+
+test('isGeminiChatUrl / isGenericGeminiTitle / resolveGeminiPreservedTitle: 優先順位とフォールバック判定', () => {
+  assert.equal(isGeminiChatUrl('https://gemini.google.com/app/c123ca31c68ff83f'), true);
+  assert.equal(isGeminiChatUrl('https://GEMINI.GOOGLE.COM/u/0/app/abc'), true);
+  assert.equal(isGeminiChatUrl('https://example.com/app/123'), false);
+
+  assert.equal(isGenericGeminiTitle('Google Gemini'), true);
+  assert.equal(isGenericGeminiTitle('Gemini'), true);
+  assert.equal(isGenericGeminiTitle('  google  gemini  '), true);
+  assert.equal(isGenericGeminiTitle('https://gemini.google.com/app/123', 'https://gemini.google.com/app/123'), true);
+  assert.equal(isGenericGeminiTitle('📝：「Gemini」'), false);
+
+  // 1) tabTitle が規格化タイトルならそのまま最優先採用
+  assert.equal(
+    resolveGeminiPreservedTitle({
+      url: 'https://gemini.google.com/app/c123ca31c68ff83f',
+      tabTitle: '📝：「Obsidian連携＆タブ操作Chrome拡張」 - Google Gemini',
+      documentTitle: 'Google Gemini',
+      geminiSelectedTitle: '別候補',
+    }),
+    '📝：「Obsidian連携＆タブ操作Chrome拡張」'
+  );
+
+  // 2) tabTitle が汎用名でも documentTitle に固有タイトルがあれば採用
+  assert.equal(
+    resolveGeminiPreservedTitle({
+      url: 'https://gemini.google.com/app/c123ca31c68ff83f',
+      tabTitle: 'Google Gemini',
+      documentTitle: '♜：「管制塔チャット」 - Gemini',
+    }),
+    '♜：「管制塔チャット」'
+  );
+
+  // 3) tabTitle / documentTitle ともに汎用名でもページ内選択中タイトルがあれば採用
+  assert.equal(
+    resolveGeminiPreservedTitle({
+      url: 'https://gemini.google.com/app/c123ca31c68ff83f',
+      tabTitle: 'Google Gemini',
+      documentTitle: 'Gemini',
+      title: 'Google Gemini',
+      geminiSelectedTitle: '👨‍💻-①：「ページ内選択タイトル」',
+    }),
+    '👨‍💻-①：「ページ内選択タイトル」'
+  );
+
+  // 4) 汎用名のみでチャット固有タイトルが取れない場合は null（AI生成フォールバック）
+  assert.equal(
+    resolveGeminiPreservedTitle({
+      url: 'https://gemini.google.com/app/c123ca31c68ff83f',
+      tabTitle: 'Google Gemini',
+      documentTitle: 'Gemini',
+      title: 'Google Gemini',
+      geminiSelectedTitle: '',
+    }),
+    null
+  );
+
+  // 5) gemini.google.com 以外のページは常に null（従来どおりAIタイトル生成）
+  assert.equal(
+    resolveGeminiPreservedTitle({
+      url: 'https://example.com/article',
+      tabTitle: '📝：「一般記事」 - Google Gemini',
+      documentTitle: '📝：「一般記事」 - Google Gemini',
+    }),
+    null
+  );
+});
+
+test('summarizePageWithGemini: gemini.google.com の規格化タイトルはAI生成させずそのまま保持し、要約文のみAI生成する', async () => {
+  const capturedPrompts = [];
+  const mockFetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    capturedPrompts.push(body.contents[0].parts[0].text);
+    return {
+      ok: true,
+      async json() {
+        return {
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    // 万一AIが別のtitleを返しても無視され、summary/meaningだけ採用されること
+                    text: JSON.stringify({
+                      title: 'AIが言い換えてしまった別タイトル',
+                      summary: 'Obsidian連携とタブ操作を行うChrome拡張機能の設計・改修ログです。',
+                      meaning: 'Chrome拡張機能の設計と改修ログ',
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        };
+      },
+    };
+  };
+
+  const result = await summarizePageWithGemini({
+    apiKey: 'test-only-key',
+    model: 'gemini-3.5-flash-lite',
+    pageInfo: {
+      url: 'https://gemini.google.com/app/c123ca31c68ff83f',
+      tabTitle: '📝：「Obsidian連携＆タブ操作Chrome拡張」 - Google Gemini',
+      documentTitle: '📝：「Obsidian連携＆タブ操作Chrome拡張」 - Google Gemini',
+      title: '📝：「Obsidian連携＆タブ操作Chrome拡張」 - Google Gemini',
+      bodyText: 'Chrome拡張機能の開発ログ本文...',
+      contentExtracted: true,
+    },
+    fetchImpl: mockFetch,
+  });
+
+  // タイトルは1文字も変えず規格化タイトルがそのまま残る
+  assert.equal(result.title, '📝：「Obsidian連携＆タブ操作Chrome拡張」');
+  // 要約文・意味は従来どおりAI生成結果が使われる
+  assert.equal(result.summary, 'Obsidian連携とタブ操作を行うChrome拡張機能の設計・改修ログです。');
+  assert.equal(result.meaning, 'Chrome拡張機能の設計と改修ログ');
+  // プロンプトでAIに "title" キーを生成させていないこと
+  assert.equal(capturedPrompts[0].includes('"title"'), false);
+  assert.match(capturedPrompts[0], /"summary"/);
+
+  // buildHtmlCard に渡しても絵文字・記号がそのまま保持されること
+  const card = buildHtmlCard({
+    url: 'https://gemini.google.com/app/c123ca31c68ff83f',
+    title: result.title,
+    summary: result.summary,
+    thumbnailUrl: resolveThumbnailUrl({ pageUrl: 'https://gemini.google.com/app/c123ca31c68ff83f' }).url,
+  });
+  assert.equal(card.includes('>📝：「Obsidian連携＆タブ操作Chrome拡張」</a>'), true);
+  assert.equal(card.includes('\n'), false);
+});
+
+test('summarizePageWithGemini: gemini.google.com でも汎用タイトルのみの場合は従来のAIタイトル生成へフォールバックする', async () => {
+  const capturedPrompts = [];
+  const mockFetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    capturedPrompts.push(body.contents[0].parts[0].text);
+    return {
+      ok: true,
+      async json() {
+        return {
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      title: 'AIフォールバック生成タイトル',
+                      summary: 'チャット内容の要約文です。',
+                      meaning: 'チャット内容の概要',
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        };
+      },
+    };
+  };
+
+  const result = await summarizePageWithGemini({
+    apiKey: 'test-only-key',
+    model: 'gemini-3.5-flash-lite',
+    pageInfo: {
+      url: 'https://gemini.google.com/app/c123ca31c68ff83f',
+      tabTitle: 'Google Gemini',
+      documentTitle: 'Google Gemini',
+      title: 'Google Gemini',
+      geminiSelectedTitle: '',
+      bodyText: 'チャット本文...',
+      contentExtracted: true,
+    },
+    fetchImpl: mockFetch,
+  });
+
+  assert.equal(result.title, 'AIフォールバック生成タイトル');
+  assert.equal(result.summary, 'チャット内容の要約文です。');
+  assert.match(capturedPrompts[0], /"title"/);
+});
+
+test('parseGeminiSummaryJson: fixedTitle 指定時はJSONパース失敗時でも規格化タイトルを保持する', () => {
+  const parsed = parseGeminiSummaryJson('JSONではない平文要約です', {
+    fallbackTitle: 'Google Gemini',
+    fallbackUrl: 'https://gemini.google.com/app/123',
+    fixedTitle: '👨‍💻-①：「テスト」',
+  });
+  assert.equal(parsed.title, '👨‍💻-①：「テスト」');
+  assert.equal(parsed.summary, 'JSONではない平文要約です');
+});
+
+test('extractActiveTabPageInfo: tabTitle / documentTitle / geminiSelectedTitle を保持して返す', async () => {
+  const info = await extractActiveTabPageInfo({
+    tabsApi: {
+      async query() {
+        return [
+          {
+            id: 42,
+            url: 'https://gemini.google.com/app/c123ca31c68ff83f',
+            title: '📝：「Obsidian連携＆タブ操作Chrome拡張」 - Google Gemini',
+          },
+        ];
+      },
+    },
+    scriptingApi: {
+      async executeScript() {
+        return [
+          {
+            result: {
+              documentTitle: 'Google Gemini',
+              geminiSelectedTitle: '📝：「Obsidian連携＆タブ操作Chrome拡張」',
+              ogImage: null,
+              twitterImage: null,
+              metaDescription: '',
+              bodyText: '本文抜粋テキスト',
+            },
+          },
+        ];
+      },
+    },
+  });
+
+  assert.equal(info.tabTitle, '📝：「Obsidian連携＆タブ操作Chrome拡張」 - Google Gemini');
+  assert.equal(info.documentTitle, 'Google Gemini');
+  assert.equal(info.geminiSelectedTitle, '📝：「Obsidian連携＆タブ操作Chrome拡張」');
+  assert.equal(resolveGeminiPreservedTitle(info), '📝：「Obsidian連携＆タブ操作Chrome拡張」');
 });

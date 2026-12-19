@@ -1,4 +1,5 @@
 import { toSingleLineText } from './card-formatter.js';
+import { DEFAULT_SETTINGS } from './storage.js';
 
 /**
  * Gemini API 連携モジュール（ページ要約・カード用タイトル・新規ノート用「意味」生成）。
@@ -98,7 +99,7 @@ function mapGeminiHttpError(status, detailMessage = '') {
     return 'Gemini API 認証エラーです。設定画面の Gemini APIキーを確認してください。';
   }
   if (status === 404) {
-    return '指定された Gemini モデル名が見つかりません（404）。設定画面でモデル名を確認してください。';
+    return '指定された Gemini モデル名が見つかりません（404）。設定画面でモデル名（既定: gemini-3.5-flash-lite / 予備: gemini-3.8-flash）を確認してください。';
   }
   if (status === 429) {
     return 'Gemini API の利用上限に達しました（429）。少し待ってから再試行してください。';
@@ -123,7 +124,7 @@ export async function summarizePageWithGemini({
   fetchImpl = globalThis.fetch,
 }) {
   const trimmedKey = String(apiKey ?? '').trim();
-  const trimmedModel = String(model ?? '').trim() || 'gemini-2.5-flash';
+  const trimmedModel = String(model ?? '').trim() || DEFAULT_SETTINGS.geminiModel;
 
   if (!trimmedKey) {
     throw new Error('Gemini APIキーが未設定です。設定画面から保存してください。');

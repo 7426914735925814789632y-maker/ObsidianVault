@@ -27,10 +27,10 @@
         </div>
       </header>
 
-      <!-- 機能①：タブの番号指定移動 -->
+      <!-- 機能①：タブの番号指定移動・切替 -->
       <section class="card" aria-labelledby="tab-mover-heading">
         <div class="section-header">
-          <h2 id="tab-mover-heading" class="section-title">タブの番号指定移動</h2>
+          <h2 id="tab-mover-heading" class="section-title">タブの番号指定移動・切替</h2>
           <span class="badge badge-accent">機能①</span>
         </div>
 
@@ -41,7 +41,7 @@
 
         <div class="mover-input-group">
           <div class="field-label-row">
-            <label for="tab-position-input" class="field-label">移動先の番号（1始まり・2桁対応）</label>
+            <label for="tab-position-input" class="field-label">移動・切替先の番号（1始まり・2桁対応）</label>
           </div>
           <input
             id="tab-position-input"
@@ -60,11 +60,14 @@
             <button id="swap-tab-btn" type="button" class="btn">
               入れ替え <span class="kbd-hint">(Shift+Enter)</span>
             </button>
+            <button id="jump-tab-btn" type="button" class="btn btn-span-full">
+              切替/ジャンプ <span class="kbd-hint">(Ctrl+Enter)</span>
+            </button>
           </div>
         </div>
 
         <div id="tab-mover-status" class="status-banner" role="status" aria-live="polite" data-tone="info">
-          番号を入力して Enter（割り込み）または Shift+Enter（入れ替え）
+          番号を入力して Enter（割り込み）/ Shift+Enter（入れ替え）/ Ctrl+Enter（切替/ジャンプ）
         </div>
 
         <div class="tab-list-wrapper">
@@ -238,13 +241,15 @@
               list="gemini-model-presets"
               autocomplete="off"
               class="text-input"
-              placeholder="gemini-2.5-flash"
+              placeholder="gemini-3.5-flash-lite"
             />
             <datalist id="gemini-model-presets">
-              <option value="gemini-2.5-flash"></option>
-              <option value="gemini-2.5-pro"></option>
-              <option value="gemini-2.0-flash"></option>
+              <option value="gemini-3.5-flash-lite"></option>
+              <option value="gemini-3.8-flash"></option>
             </datalist>
+            <p class="helper-note">
+              既定: <code>gemini-3.5-flash-lite</code> ／ 予備: <code>gemini-3.8-flash</code>（自由入力可）
+            </p>
           </div>
 
           <div id="settings-save-status" class="status-banner" role="status" aria-live="polite" data-tone="info">

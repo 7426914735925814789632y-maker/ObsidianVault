@@ -1,3 +1,5 @@
+import { getTodayJstIsoDate } from './date-path.js';
+
 /**
  * 3段階サムネイル決定・1行<table>HTMLカード生成・Markdown挿入位置計算（純粋関数）。
  *
@@ -242,15 +244,34 @@ export function formatYamlScalar(value) {
 }
 
 /**
- * 新規作成ノート用テンプレート（YAMLフロントマター＋1行HTMLカード）を生成する。
- * @param {{ meaning: string, cardHtml: string }} params
+ * 日付指定（YYYY-MM-DD 文字列または Date）を JST の YYYY-MM-DD へ正規化する。
+ * @param {string | Date | null | undefined} dateInput
  */
-export function buildNewNoteMarkdown({ meaning, cardHtml }) {
+function resolveIsoDate(dateInput) {
+  if (typeof dateInput === 'string') {
+    const trimmed = dateInput.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+      return trimmed;
+    }
+  }
+  if (dateInput instanceof Date && !Number.isNaN(dateInput.getTime())) {
+    return getTodayJstIsoDate(dateInput);
+  }
+  return getTodayJstIsoDate();
+}
+
+/**
+ * 新規作成ノート用テンプレート（YAMLフロントマター＋1行HTMLカード）を生成する。
+ * 先頭YAMLは 意味 / Created / Updated の3項目に統一し、Waypoint は付与しない。
+ * @param {{ meaning: string, cardHtml: string, date?: string | Date }} params
+ */
+export function buildNewNoteMarkdown({ meaning, cardHtml, date } = {}) {
   const safeMeaning = formatYamlScalar(meaning);
   const meaningLine = safeMeaning ? `意味: ${safeMeaning}` : '意味:';
+  const isoDate = resolveIsoDate(date);
   const cleanCard = toSingleLineText(cardHtml);
 
-  return `---\n${meaningLine}\n---\n\n${cleanCard}\n`;
+  return `---\n${meaningLine}\nCreated: ${isoDate}\nUpdated: ${isoDate}\n---\n\n${cleanCard}\n`;
 }
 
 /**
@@ -258,6 +279,8 @@ export function buildNewNoteMarkdown({ meaning, cardHtml }) {
  *
  * ルール:
  * 1. 先頭に YAML フロントマター（--- ... ---）がある場合、その直下を起点とする。
+ *    また、フロントマター内に既存の Updated: プロパティがある場合のみ当日日付（YYYY-MM-DD）へ自動更新する。
+ *    （YAML なし／Updated: なしの場合は追加・変更せず維持する）
  * 2. 起点から連続する <table ...> カード群（カード間の空行は許容）がある場合、
  *    連続する一番下のカードの直下に空行を挟んで追記する。
  *    （途中に本文・見出し等が現れた時点で連続終了とみなし、本文領域は壊さない）
@@ -266,8 +289,9 @@ export function buildNewNoteMarkdown({ meaning, cardHtml }) {
  *
  * @param {string} existingMarkdown
  * @param {string} cardHtml
+ * @param {{ updatedDate?: string | Date }} [options]
  */
-export function insertCardIntoMarkdown(existingMarkdown, cardHtml) {
+export function insertCardIntoMarkdown(existingMarkdown, cardHtml, options = {}) {
   const cleanCard = toSingleLineText(cardHtml);
   const original = String(existingMarkdown ?? '');
   const hasBom = original.startsWith('\uFEFF');
@@ -294,6 +318,17 @@ export function insertCardIntoMarkdown(existingMarkdown, cardHtml) {
       const trimmed = lines[i].trim();
       if (trimmed === '---' || trimmed === '...') {
         fmEndIndex = i;
+        break;
+      }
+    }
+  }
+
+  // 1.5) 既存 YAML フロントマターに Updated: がある場合のみ当日日付へ自動更新
+  if (fmEndIndex >= 2) {
+    const isoDate = resolveIsoDate(options?.updatedDate);
+    for (let i = 1; i < fmEndIndex; i += 1) {
+      if (/^Updated\s*:/.test(lines[i])) {
+        lines[i] = `Updated: ${isoDate}`;
         break;
       }
     }

@@ -10,13 +10,12 @@ export const DEFAULT_SETTINGS = Object.freeze({
   githubRepo: '',
   githubBranch: 'main',
   geminiApiKey: '',
-  geminiModel: 'gemini-2.5-flash',
+  geminiModel: 'gemini-3.5-flash-lite',
 });
 
 export const RECOMMENDED_GEMINI_MODELS = Object.freeze([
-  'gemini-2.5-flash',
-  'gemini-2.5-pro',
-  'gemini-2.0-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
 ]);
 
 const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;

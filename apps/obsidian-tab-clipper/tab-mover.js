@@ -1,5 +1,5 @@
 /**
- * タブの番号指定移動（割り込み・入れ替え）ロジック。
+ * タブの番号指定移動（割り込み・入れ替え）・切替/ジャンプ ロジック。
  * 純粋関数として分離し、Node.js 上での単体テストとブラウザ実行の双方で共通利用する。
  */
 
@@ -25,7 +25,7 @@ export function parseTabPositionInput(rawValue) {
     return {
       ok: false,
       code: 'EMPTY',
-      message: '移動先のタブ番号を入力してください。',
+      message: 'タブ番号を入力してください。',
     };
   }
 
@@ -238,6 +238,89 @@ function buildResultMessage({ mode, fromPosition, toPosition, clampedReason, pin
 }
 
 /**
+ * 番号指定タブ切替（ジャンプ）の実行計画を作成する（副作用なし）。
+ * - 1未満は 1番目（index 0）へ、タブ総数超過は右端（totalCount番目）へクランプする。
+ * - ピン留めタブがアクティブな状態からのジャンプ、およびピン留めタブへのジャンプも許可する。
+ * @param {{
+ *   tabs: Array<{id: number, index: number, pinned?: boolean, active?: boolean, title?: string}>,
+ *   activeTabId?: number | null,
+ *   requestedPosition: number
+ * }} params
+ */
+export function planTabJump({ tabs, activeTabId = null, requestedPosition }) {
+  const summary = getTabWindowSummary(tabs, activeTabId);
+  const { sortedTabs, totalCount, activeTab } = summary;
+
+  if (totalCount === 0) {
+    return {
+      ok: false,
+      code: 'NO_TABS',
+      message: '切り替え可能なタブが見つかりません。',
+      targetTabId: null,
+    };
+  }
+
+  const minIndex = 0;
+  const maxIndex = totalCount - 1;
+  const requestedIndex = requestedPosition - 1;
+
+  let targetIndex = requestedIndex;
+  let clampedReason = null;
+
+  if (requestedIndex < minIndex) {
+    targetIndex = minIndex;
+    clampedReason = 'BELOW_MIN';
+  } else if (requestedIndex > maxIndex) {
+    targetIndex = maxIndex;
+    clampedReason = 'ABOVE_MAX';
+  }
+
+  const targetTab = sortedTabs[targetIndex];
+  const fromPosition = activeTab ? activeTab.index + 1 : null;
+  const toPosition = targetIndex + 1;
+
+  if (activeTab && targetTab.id === activeTab.id) {
+    let message = `現在すでに ${toPosition} 番目のタブがアクティブです。`;
+    if (clampedReason === 'BELOW_MIN') {
+      message = '左端（1 番目）のタブがすでにアクティブです。';
+    } else if (clampedReason === 'ABOVE_MAX') {
+      message = `右端（${toPosition} 番目）のタブがすでにアクティブです。`;
+    }
+
+    return {
+      ok: true,
+      noop: true,
+      mode: 'jump',
+      fromPosition,
+      toPosition,
+      clampedReason,
+      targetTabId: targetTab.id,
+      targetTabPinned: Boolean(targetTab.pinned),
+      message,
+    };
+  }
+
+  let message = `${toPosition} 番目のタブへ切り替えました。`;
+  if (clampedReason === 'BELOW_MIN') {
+    message = '左端（1 番目）へ丸めて 1 番目のタブへ切り替えました。';
+  } else if (clampedReason === 'ABOVE_MAX') {
+    message = `右端（${toPosition} 番目）へ丸めて ${toPosition} 番目のタブへ切り替えました。`;
+  }
+
+  return {
+    ok: true,
+    noop: false,
+    mode: 'jump',
+    fromPosition,
+    toPosition,
+    clampedReason,
+    targetTabId: targetTab.id,
+    targetTabPinned: Boolean(targetTab.pinned),
+    message,
+  };
+}
+
+/**
  * Chrome の chrome.tabs.move(tabId, { index }) と同等の配列操作をシミュレートする（テスト用）。
  * @param {Array<{id: number, index: number, pinned?: boolean, active?: boolean, title?: string}>} tabs
  * @param {Array<{tabId: number, index: number}>} operations
@@ -268,10 +351,16 @@ export function simulateOperations(tabs, operations) {
  * @param {{
  *   rawInput: string | number,
  *   mode?: 'insert' | 'swap',
+ *   windowId?: number | null,
  *   tabsApi?: typeof chrome.tabs
  * }} params
  */
-export async function executeTabMove({ rawInput, mode = 'insert', tabsApi = globalThis.chrome?.tabs }) {
+export async function executeTabMove({
+  rawInput,
+  mode = 'insert',
+  windowId = null,
+  tabsApi = globalThis.chrome?.tabs,
+}) {
   const parsed = parseTabPositionInput(rawInput);
   if (!parsed.ok) {
     return parsed;
@@ -285,7 +374,8 @@ export async function executeTabMove({ rawInput, mode = 'insert', tabsApi = glob
     };
   }
 
-  const tabs = await tabsApi.query({ currentWindow: true });
+  const queryFilter = windowId != null ? { windowId } : { currentWindow: true };
+  const tabs = await tabsApi.query(queryFilter);
   const plan = planTabMove({
     tabs,
     requestedPosition: parsed.value,
@@ -300,5 +390,46 @@ export async function executeTabMove({ rawInput, mode = 'insert', tabsApi = glob
     await tabsApi.move(op.tabId, { index: op.index });
   }
 
+  return plan;
+}
+
+/**
+ * 実際の Chrome Tabs API を使って指定番号のタブをアクティブ化する（切替/ジャンプ）。
+ * @param {{
+ *   rawInput: string | number,
+ *   windowId?: number | null,
+ *   tabsApi?: typeof chrome.tabs
+ * }} params
+ */
+export async function executeTabJump({
+  rawInput,
+  windowId = null,
+  tabsApi = globalThis.chrome?.tabs,
+}) {
+  const parsed = parseTabPositionInput(rawInput);
+  if (!parsed.ok) {
+    return parsed;
+  }
+
+  if (!tabsApi) {
+    return {
+      ok: false,
+      code: 'NO_TABS_API',
+      message: 'Chrome Tabs API が利用できません。',
+    };
+  }
+
+  const queryFilter = windowId != null ? { windowId } : { currentWindow: true };
+  const tabs = await tabsApi.query(queryFilter);
+  const plan = planTabJump({
+    tabs,
+    requestedPosition: parsed.value,
+  });
+
+  if (!plan.ok || plan.noop) {
+    return plan;
+  }
+
+  await tabsApi.update(plan.targetTabId, { active: true });
   return plan;
 }

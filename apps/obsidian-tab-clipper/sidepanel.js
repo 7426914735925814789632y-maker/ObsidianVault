@@ -5,12 +5,13 @@ import {
   loadSettings,
   saveSettings,
 } from './storage.js';
-import { executeTabMove, getTabWindowSummary } from './tab-mover.js';
+import { executeTabJump, executeTabMove, getTabWindowSummary } from './tab-mover.js';
 import {
   buildTodayDfbNotePath,
   getDefaultNewNoteFileName,
   getDefaultSearchQuery,
   getTodayDfbDirPath,
+  getTodayJstIsoDate,
   normalizeCustomNoteFileName,
 } from './date-path.js';
 import {
@@ -64,6 +65,7 @@ const tabPinnedSummaryEl = document.getElementById('tab-pinned-summary');
 const tabPositionInputEl = document.getElementById('tab-position-input');
 const insertTabBtnEl = document.getElementById('insert-tab-btn');
 const swapTabBtnEl = document.getElementById('swap-tab-btn');
+const jumpTabBtnEl = document.getElementById('jump-tab-btn');
 const tabMoverStatusEl = document.getElementById('tab-mover-status');
 const tabListEl = document.getElementById('tab-list');
 const copyShortcutsUrlBtnEl = document.getElementById('copy-shortcuts-url-btn');
@@ -367,11 +369,36 @@ async function handleTabMove(mode) {
   const result = await executeTabMove({
     rawInput: tabPositionInputEl.value,
     mode,
+    windowId: currentWindowId,
   });
 
   if (!result.ok) {
     const tone = result.code === 'PINNED_ACTIVE_TAB' ? 'warning' : 'error';
     setStatusBanner(tabMoverStatusEl, result.message, tone);
+    tabPositionInputEl.focus();
+    tabPositionInputEl.select();
+    return;
+  }
+
+  const tone = result.clampedReason || result.noop ? 'warning' : 'success';
+  setStatusBanner(tabMoverStatusEl, result.message, tone);
+  await refreshTabState();
+
+  if (typeof result.toPosition === 'number') {
+    tabPositionInputEl.value = String(result.toPosition);
+  }
+  tabPositionInputEl.focus();
+  tabPositionInputEl.select();
+}
+
+async function handleTabJump() {
+  const result = await executeTabJump({
+    rawInput: tabPositionInputEl.value,
+    windowId: currentWindowId,
+  });
+
+  if (!result.ok) {
+    setStatusBanner(tabMoverStatusEl, result.message, 'error');
     tabPositionInputEl.focus();
     tabPositionInputEl.select();
     return;
@@ -700,13 +727,17 @@ async function runNoTimeClipPipeline({ targetFilePath, createMode }) {
       filePath: targetFilePath,
       commitMessage: `chore(clipper): ${targetFileName} にリンクカードを保存`,
       buildUpdatedContent: ({ exists, currentContent }) => {
+        const todayIso = getTodayJstIsoDate();
         if (!exists) {
           return buildNewNoteMarkdown({
             meaning: aiSummary.meaning,
             cardHtml,
+            date: todayIso,
           });
         }
-        return insertCardIntoMarkdown(currentContent, cardHtml);
+        return insertCardIntoMarkdown(currentContent, cardHtml, {
+          updatedDate: todayIso,
+        });
       },
     });
 
@@ -851,18 +882,23 @@ function bindEvents() {
     }
   });
 
-  // Enter = 割り込み / Shift+Enter = 入れ替え
+  // Enter = 割り込み / Shift+Enter = 入れ替え / Ctrl+Enter = 切替・ジャンプ
   tabPositionInputEl.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.isComposing) {
       return;
     }
     event.preventDefault();
+    if (event.ctrlKey && !event.shiftKey && !event.altKey) {
+      handleTabJump();
+      return;
+    }
     const mode = event.shiftKey ? 'swap' : 'insert';
     handleTabMove(mode);
   });
 
   insertTabBtnEl.addEventListener('click', () => handleTabMove('insert'));
   swapTabBtnEl.addEventListener('click', () => handleTabMove('swap'));
+  jumpTabBtnEl.addEventListener('click', () => handleTabJump());
 
   // 機能②：検索窓フォーカス時に自動全選択＆当日DFBリアルタイム同期
   obsidianSearchInputEl.addEventListener('focus', () => {

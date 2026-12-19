@@ -1,6 +1,6 @@
 ---
 意味: Chromeサイドパネルからキーボード操作でのタブ番号指定移動と、Gemini API要約付き1行HTMLカードのObsidianVault（GitHub）直接追記を行う拡張機能とマスタキー管理基盤の構築記録。
-Waypoint: false
+Waypoint: true
 Created: 2026-12-19
 Updated: 2026-12-19
 ---
@@ -43,3 +43,6 @@ Updated: 2026-12-19
 5. **コンテナ環境でのサンドボックス制限＝**
   - Codespaces の Linux コンテナでは端末サンドボックスが使えないため、`Shift + Tab` で切り替わるのは 空欄（`default`）→ `accept-edits` → `plan` の3種類のみになる。
   - **対策:** `accept-edits` を基本にし、安全なコマンドは確認画面の `2.`（この会話中は常に許可）で承認回数を減らす。
+
+
+%% Waypoint %%

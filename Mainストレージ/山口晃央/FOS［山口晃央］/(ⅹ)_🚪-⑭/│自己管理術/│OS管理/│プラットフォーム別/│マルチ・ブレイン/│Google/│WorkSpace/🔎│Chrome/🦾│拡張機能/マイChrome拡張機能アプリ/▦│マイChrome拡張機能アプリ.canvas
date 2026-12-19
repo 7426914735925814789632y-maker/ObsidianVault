@@ -1,132 +1,22 @@
 {
-  "nodes": [
-    {
-      "id": "node-local",
-      "type": "text",
-      "x": 0,
-      "y": 260,
-      "width": 310,
-      "height": 200,
-      "color": "4",
-      "text": "## 💻 ChromeOS ローカル実行環境\n- パス: `マイファイル > MyData > Chromeプラグイン > obsidian-tab-clipper`\n- 読み込み: `chrome://extensions/`（デベロッパーモードON）\n- 端末鍵保存: `chrome.storage.local`\n  - GitHub PAT / Repo / Branch\n  - Gemini APIキー / モデル名"
-    },
-    {
-      "id": "node-ext",
-      "type": "text",
-      "x": 400,
-      "y": 140,
-      "width": 330,
-      "height": 280,
-      "color": "5",
-      "text": "## 🧩 Obsidian Tab Clipper（サイドパネル）\n- **ショートカット3種**\n  - 開閉 / `Alt+Shift+T` / `Alt+Shift+S`\n- **機能①：タブ操作（10個以上対応）**\n  - `Enter`: 割り込み移動\n  - `Shift+Enter`: 入れ替え\n  - `Ctrl+Enter`: ジャンプ切替\n- **機能②：AIカード追記（ノータイム）**\n  - ハイブリッド検索（当日生＋全体キャッシュ）\n  - Geminiチャット規格化タイトル保持\n  - 3段階サムネ＋1行HTMLカード"
-    },
-    {
-      "id": "node-master",
-      "type": "text",
-      "x": 0,
-      "y": 540,
-      "width": 310,
-      "height": 180,
-      "color": "3",
-      "text": "## 📊 GAS管理マスタ（Google Sheets）\n- `MASTER_KEYS`: 鍵・共通設定（15行）\n- `SYSTEM_SHEETS`: 稼働スプシ台帳（4件）\n  - GAS管理マスタ / UZU_Log / 習慣_Log / 家計簿_Log\n- `README_運用ルール`: AI参照規約"
-    },
-    {
-      "id": "node-gemini",
-      "type": "text",
-      "x": 830,
-      "y": 40,
-      "width": 300,
-      "height": 170,
-      "color": "6",
-      "text": "## ✨ Gemini API（Google AI Studio）\n- 無料枠のみ（請求先・クレカ未設定）\n- 既定モデル: `gemini-3.5-flash-lite`\n- 予備: `gemini-3.8-flash`\n- 役割: ページ要約1〜2行・新規MDの`意味:`生成"
-    },
-    {
-      "id": "node-gh-data",
-      "type": "text",
-      "x": 830,
-      "y": 280,
-      "width": 330,
-      "height": 220,
-      "color": "2",
-      "text": "## ☁️ GitHub: ObsidianVault（データ領域）\n- パス: `Mainストレージ/`（`main`）\n- 当日DFB: 毎回リアルタイム取得\n- 全体 `.md`（約12,600件）: キャッシュ検索\n- 新規MD先頭YAML: `意味` / `Created` / `Updated`\n- 既存MD: `Updated`更新＋カード直下追記"
-    },
-    {
-      "id": "node-gh-apps",
-      "type": "text",
-      "x": 400,
-      "y": 540,
-      "width": 330,
-      "height": 180,
-      "color": "1",
-      "text": "## 🛠️ GitHub: ObsidianVault（開発領域）\n- パス: `apps/obsidian-tab-clipper/`\n- `Mainストレージ/` と完全分離\n- 開発・改修: Codespaces ＋ `agy`\n- 更新時: 左ツリー右クリックで単体DL"
-    },
-    {
-      "id": "node-obsidian",
-      "type": "text",
-      "x": 1260,
-      "y": 280,
-      "width": 260,
-      "height": 160,
-      "color": "5",
-      "text": "## 📓 Obsidian 本体\n- Termux 同期で `main` を受信\n- DFB / 関連ノートに1行カード表示\n- ※GDriveミラー側からは直接編集NG"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e1",
-      "fromNode": "node-local",
-      "fromSide": "right",
-      "toNode": "node-ext",
-      "toSide": "left",
-      "label": "常時読み込み・鍵供給"
-    },
-    {
-      "id": "e2",
-      "fromNode": "node-master",
-      "fromSide": "top",
-      "toNode": "node-local",
-      "toSide": "bottom",
-      "label": "初回設定・再読込時の控えコピペ"
-    },
-    {
-      "id": "e3",
-      "fromNode": "node-ext",
-      "fromSide": "right",
-      "toNode": "node-gemini",
-      "toSide": "left",
-      "label": "本文・タイトル渡し → 要約取得"
-    },
-    {
-      "id": "e4",
-      "fromNode": "node-ext",
-      "fromSide": "right",
-      "toNode": "node-gh-data",
-      "toSide": "left",
-      "label": "検索・新規作成・1行カード即Push"
-    },
-    {
-      "id": "e5",
-      "fromNode": "node-gh-apps",
-      "fromSide": "left",
-      "toNode": "node-local",
-      "toSide": "bottom",
-      "label": "更新時のみCodespacesから単体DL・上書き"
-    },
-    {
-      "id": "e6",
-      "fromNode": "node-gh-data",
-      "fromSide": "right",
-      "toNode": "node-obsidian",
-      "toSide": "left",
-      "label": "git pull（Termux同期）"
-    },
-    {
-      "id": "e7",
-      "fromNode": "node-master",
-      "fromSide": "right",
-      "toNode": "node-gh-apps",
-      "toSide": "left",
-      "label": "AI開発時の共通設定参照"
-    }
-  ]
+	"nodes":[
+		{"id":"node-master","type":"text","text":"## 📊 GAS管理マスタ（Google Sheets）\n- `MASTER_KEYS`: 鍵・共通設定（15行）\n- `SYSTEM_SHEETS`: 稼働スプシ台帳（4件）\n  - GAS管理マスタ / UZU_Log / 習慣_Log / 家計簿_Log\n- `README_運用ルール`: AI参照規約","x":-709,"y":960,"width":379,"height":242,"color":"3"},
+		{"id":"node-local","type":"text","text":"## 💻 ChromeOS ローカル実行環境\n- パス: `マイファイル > MyData > Chromeプラグイン > obsidian-tab-clipper`\n- 読み込み: `chrome://extensions/`（デベロッパーモードON）\n- 端末鍵保存: `chrome.storage.local`\n  - GitHub PAT / Repo / Branch\n  - Gemini APIキー / モデル名","x":-713,"y":140,"width":383,"height":283,"color":"4"},
+		{"id":"node-ext","type":"text","text":"## 🧩 Obsidian Tab Clipper（サイドパネル）\n- **ショートカット3種**\n  - 開閉 / `Alt+Shift+T` / `Alt+Shift+S`\n- **機能①：タブ操作（10個以上対応）**\n  - `Enter`: 割り込み移動\n  - `Shift+Enter`: 入れ替え\n  - `Ctrl+Enter`: ジャンプ切替\n- **機能②：AIカード追記（ノータイム）**\n  - ハイブリッド検索（当日生＋全体キャッシュ）\n  - Geminiチャット規格化タイトル保持\n  - 3段階サムネ＋1行HTMLカード","x":70,"y":40,"width":476,"height":373,"color":"5"},
+		{"id":"node-gemini","type":"text","text":"## ✨ Gemini API（Google AI Studio）\n- 無料枠のみ（請求先・クレカ未設定）\n- 既定モデル: `gemini-3.5-flash-lite`\n- 予備: `gemini-3.8-flash`\n- 役割: ページ要約1〜2行・新規MDの`意味:`生成","x":1013,"y":-340,"width":300,"height":170,"color":"6"},
+		{"id":"node-obsidian","type":"text","text":"## 📓 Obsidian 本体\n- Termux 同期で `main` を受信\n- DFB / 関連ノートに1行カード表示\n- ※GDriveミラー側からは直接編集NG","x":2090,"y":296,"width":260,"height":160,"color":"5"},
+		{"id":"node-gh-apps","type":"text","text":"## 🛠️ GitHub: ObsidianVault（開発領域）\n- パス: `apps/obsidian-tab-clipper/`\n- `Mainストレージ/` と完全分離\n- 開発・改修: Codespaces ＋ `agy`\n- 更新時: 左ツリー右クリックで単体DL","x":536,"y":700,"width":330,"height":180,"color":"1"},
+		{"id":"node-gh-data","type":"text","text":"## ☁️ GitHub: ObsidianVault（データ領域）\n- パス: `Mainストレージ/`（`main`）\n- 当日DFB: 毎回リアルタイム取得\n- 全体 `.md`（約12,600件）: キャッシュ検索\n- 新規MD先頭YAML: `意味` / `Created` / `Updated`\n- 既存MD: `Updated`更新＋カード直下追記","x":1006,"y":345,"width":330,"height":220,"color":"2"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"node-local","fromSide":"right","toNode":"node-ext","toSide":"left","label":"常時読み込み・鍵供給"},
+		{"id":"e2","fromNode":"node-master","fromSide":"top","toNode":"node-local","toSide":"bottom","label":"初回設定・再読込時の控えコピペ"},
+		{"id":"e3","fromNode":"node-ext","fromSide":"right","toNode":"node-gemini","toSide":"left","label":"本文・タイトル渡し → 要約取得"},
+		{"id":"e5","fromNode":"node-gh-apps","fromSide":"left","toNode":"node-local","toSide":"bottom","label":"更新時のみCodespacesから単体DL・上書き"},
+		{"id":"e6","fromNode":"node-gh-data","fromSide":"right","toNode":"node-obsidian","toSide":"left","label":"git pull（Termux同期）"},
+		{"id":"e7","fromNode":"node-master","fromSide":"right","toNode":"node-gh-apps","toSide":"left","label":"AI開発時の共通設定参照"},
+		{"id":"ed6fb9b3bc9b8155","fromNode":"node-gemini","fromSide":"bottom","toNode":"node-gh-data","toSide":"top"},
+		{"id":"e4","fromNode":"node-ext","fromSide":"right","toNode":"node-gh-data","toSide":"left","label":"検索・新規作成・1行カード即Push"},
+		{"id":"17e26c409fd95e4c","fromNode":"node-gh-data","fromSide":"bottom","toNode":"node-gh-apps","toSide":"right","fromEnd":"arrow"}
+	]
 }

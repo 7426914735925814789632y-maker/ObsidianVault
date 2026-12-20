@@ -1,0 +1,37 @@
+{
+	"nodes":[
+		{"id":"f54ca41b2a3c54b1","type":"group","x":759,"y":-420,"width":361,"height":940,"label":"GYAZO管理スプシ"},
+		{"id":"464304dd61f2e0c0","type":"group","x":-100,"y":-380,"width":340,"height":880,"label":"📁転送フォルダ"},
+		{"id":"7f246b5559d9f449","type":"group","x":-80,"y":-320,"width":290,"height":325,"label":"🗃️Log"},
+		{"id":"b27460a01f8eba92","type":"group","x":-75,"y":180,"width":290,"height":216,"label":"📝メモ"},
+		{"id":"8120685b95494901","type":"text","text":"📂数値化用データ(⬇)\n・スマホ利用時間\n・GMapタイムライン\n・オトナのやる気ペン利用時間\n\n\n","x":-60,"y":-190,"width":250,"height":60},
+		{"id":"cac811350739cae6","type":"text","text":"📂イベント写真・共有用","x":-60,"y":-296,"width":250,"height":60},
+		{"id":"695cd5ed8d34cb62","type":"text","text":"📂定期記録用データ(⬇)\n・食事\n・排便\n・読書","x":-60,"y":-75,"width":250,"height":60},
+		{"id":"6d5e5e033ca480e4","type":"text","text":"👥Discord等個人SNS","x":360,"y":-480,"width":250,"height":60},
+		{"id":"9a1af22aa2045637","type":"text","text":"🤖AIチャット等","x":360,"y":-620,"width":250,"height":60},
+		{"id":"e0edeeb462240713","type":"text","text":"📸写真・スクショを撮る","x":-960,"y":-130,"width":250,"height":60},
+		{"id":"a384ce0a614d36a7","type":"text","text":"🔧Macrodroid","x":-600,"y":-130,"width":250,"height":60},
+		{"id":"d5b9836afe7b6906","type":"text","text":"📂まだフワフワしてるものリスト(⬇)\n・YouTubeの気になるスクショ\n・あとでデータ化したい画像\n・その他、どこに入れていいか分からないもの","x":-55,"y":316,"width":250,"height":60},
+		{"id":"f2beb3a1cdedccb3","type":"text","text":"📂未定記録用データ(⬇)\n・読みたい本\n・欲しいもの\n・気になるイベントやチラシ \n・行きたい場所","x":-55,"y":218,"width":250,"height":60},
+		{"id":"9f7750087303c159","type":"text","text":"📂15分後削除","x":-60,"y":-510,"width":250,"height":60},
+		{"id":"618bb68393b18724","type":"text","text":"🔎仮保存DFB","x":800,"y":360,"width":250,"height":60},
+		{"id":"53c4403d430fc91e","type":"text","text":"🏷️別途データベースへ","x":800,"y":240,"width":250,"height":60},
+		{"id":"b12904bfe7ff82ad","x":360,"y":40,"width":250,"height":60,"type":"text","text":"♻️DriveSync"},
+		{"id":"869528175532bb3b","type":"text","text":"📊週間Log等","x":800,"y":-80,"width":250,"height":60},
+		{"id":"6a5bd4e1c7b10a18","type":"text","text":"📅DFBプログラム","x":840,"y":-240,"width":250,"height":60}
+	],
+	"edges":[
+		{"id":"540452bb5d19d5a9","fromNode":"9f7750087303c159","fromSide":"right","toNode":"9a1af22aa2045637","toSide":"left"},
+		{"id":"5423024b06cb24b1","fromNode":"cac811350739cae6","fromSide":"right","toNode":"6d5e5e033ca480e4","toSide":"left"},
+		{"id":"89d3dc99bc7526af","fromNode":"695cd5ed8d34cb62","fromSide":"right","toNode":"869528175532bb3b","toSide":"left"},
+		{"id":"6e68c4647a9411c6","fromNode":"7f246b5559d9f449","fromSide":"right","toNode":"6a5bd4e1c7b10a18","toSide":"left"},
+		{"id":"ab5ecd546201023e","fromNode":"b27460a01f8eba92","fromSide":"right","toNode":"618bb68393b18724","toSide":"left"},
+		{"id":"eba6aac48f8130a2","fromNode":"f2beb3a1cdedccb3","fromSide":"right","toNode":"53c4403d430fc91e","toSide":"left"},
+		{"id":"e212346ea124bd3d","fromNode":"e0edeeb462240713","fromSide":"right","toNode":"a384ce0a614d36a7","toSide":"left"},
+		{"id":"fa3c03deb61cb765","fromNode":"a384ce0a614d36a7","fromSide":"right","toNode":"9f7750087303c159","toSide":"left"},
+		{"id":"d25c0d25a8072357","fromNode":"a384ce0a614d36a7","fromSide":"right","toNode":"7f246b5559d9f449","toSide":"left"},
+		{"id":"c051bb6b4602d4b4","fromNode":"a384ce0a614d36a7","fromSide":"right","toNode":"b27460a01f8eba92","toSide":"left"},
+		{"id":"cf1c03357561f9b3","fromNode":"464304dd61f2e0c0","fromSide":"right","toNode":"b12904bfe7ff82ad","toSide":"left"},
+		{"id":"ec55aac421ce5f49","fromNode":"b12904bfe7ff82ad","fromSide":"right","toNode":"f54ca41b2a3c54b1","toSide":"left"}
+	]
+}

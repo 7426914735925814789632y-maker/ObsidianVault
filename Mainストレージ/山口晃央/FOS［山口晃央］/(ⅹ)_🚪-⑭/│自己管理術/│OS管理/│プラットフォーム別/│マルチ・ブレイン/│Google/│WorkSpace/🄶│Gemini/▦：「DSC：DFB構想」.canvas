@@ -1,0 +1,17 @@
+{
+	"nodes":[
+		{"id":"075e0c041423667a","x":-155,"y":-173,"width":250,"height":60,"type":"text","text":"📅DSC\n・主観的なコメント"},
+		{"id":"f519005d1532565f","x":240,"y":-174,"width":250,"height":60,"type":"text","text":"🗜️DFB\n活動ログ"},
+		{"id":"26be39d45bbcc7bc","x":228,"y":-475,"width":250,"height":60,"type":"text","text":"📸GYAZOスプシ"},
+		{"id":"ddb01bd3f3a3e480","x":82,"y":76,"width":250,"height":60,"type":"text","text":"GitHubObsidianのDFB"},
+		{"id":"b74496a7b499fd96","x":-498,"y":-235,"width":250,"height":60,"type":"text","text":"gaiとのチャット"},
+		{"id":"e606760a073c593f","x":-577,"y":-102,"width":250,"height":60,"type":"text","text":"Museとのチャット"}
+	],
+	"edges":[
+		{"id":"2d1448e9b1d1c25c","fromNode":"26be39d45bbcc7bc","fromSide":"bottom","toNode":"f519005d1532565f","toSide":"top"},
+		{"id":"60fc3ba9aaf3e785","fromNode":"075e0c041423667a","fromSide":"right","toNode":"f519005d1532565f","toSide":"left"},
+		{"id":"48e77f04e7e92ec1","fromNode":"f519005d1532565f","fromSide":"bottom","toNode":"ddb01bd3f3a3e480","toSide":"top"},
+		{"id":"b1652ebcb08e59f0","fromNode":"b74496a7b499fd96","fromSide":"right","toNode":"075e0c041423667a","toSide":"left"},
+		{"id":"ed8caedb2c512b74","fromNode":"e606760a073c593f","fromSide":"right","toNode":"075e0c041423667a","toSide":"left"}
+	]
+}

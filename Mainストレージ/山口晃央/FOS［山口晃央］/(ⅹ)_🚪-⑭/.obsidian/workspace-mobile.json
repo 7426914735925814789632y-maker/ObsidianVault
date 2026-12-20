@@ -8,16 +8,6 @@
         "type": "tabs",
         "children": [
           {
-            "id": "af8264ee33366737",
-            "type": "leaf",
-            "state": {
-              "type": "empty",
-              "state": {},
-              "icon": "lucide-file",
-              "title": "新規タブ"
-            }
-          },
-          {
             "id": "e8448f3ee6010396",
             "type": "leaf",
             "state": {
@@ -25,17 +15,51 @@
               "state": {
                 "file": "│自己管理術/│OS管理/│プラットフォーム別/│マルチ・ブレイン/│Google/│WorkSpace/🔎│Chrome/🦾│拡張機能/マイChrome拡張機能アプリ/▦│マイChrome拡張機能アプリ.canvas",
                 "viewState": {
-                  "x": 502.9244398546755,
-                  "y": 768.8771487368138,
+                  "x": 1857.059513561923,
+                  "y": 305.9248758431829,
                   "zoom": -2.9251087119862897
                 }
               },
               "icon": "lucide-layout-dashboard",
               "title": "▦│マイChrome拡張機能アプリ"
             }
+          },
+          {
+            "id": "c546904bdd539e57",
+            "type": "leaf",
+            "state": {
+              "type": "canvas",
+              "state": {
+                "file": "│発信管理/│SNS管理/│X管理/X投稿：ダース·マン/04│X投稿：こあ🐨/▦│瞑想Log.canvas",
+                "viewState": {
+                  "x": 462.6294700822335,
+                  "y": 46.671060792449765,
+                  "zoom": -1.442778729061433
+                }
+              },
+              "icon": "lucide-layout-dashboard",
+              "title": "▦│瞑想Log"
+            }
+          },
+          {
+            "id": "20cf7eeaacbe8c6a",
+            "type": "leaf",
+            "state": {
+              "type": "canvas",
+              "state": {
+                "file": "│自己管理術/│OS管理/│デバイス別/│Android/✅️│Macrodroid/✅️│🔧：「写真フォルダリング」/▦│🔧：「写真フォルダリング」.canvas",
+                "viewState": {
+                  "x": -394.96987653021296,
+                  "y": 3.5342317060069206,
+                  "zoom": -1.6100301464727798
+                }
+              },
+              "icon": "lucide-layout-dashboard",
+              "title": "▦│🔧：「写真フォルダリング」"
+            }
           }
         ],
-        "currentTab": 1
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -51,7 +75,7 @@
           "type": "file-explorer",
           "state": {
             "sortOrder": "alphabetical",
-            "autoReveal": false,
+            "autoReveal": true,
             "showSearch": false,
             "searchQuery": ""
           },
@@ -65,7 +89,7 @@
         "state": {
           "type": "search",
           "state": {
-            "query": "",
+            "query": "Android",
             "matchingCase": false,
             "explainSearch": false,
             "collapseAll": false,
@@ -131,6 +155,7 @@
         "state": {
           "type": "backlink",
           "state": {
+            "file": "│自己管理術/│OS管理/│デバイス別/│Android/✅️│Macrodroid/✅️│🔧：「写真フォルダリング」/▦│🔧：「写真フォルダリング」.canvas",
             "collapseAll": false,
             "extraContext": false,
             "sortOrder": "alphabetical",
@@ -184,9 +209,17 @@
       "bases:新規ベースを作成": false
     }
   },
-  "active": "e8448f3ee6010396",
+  "active": "20cf7eeaacbe8c6a",
   "lastOpenFiles": [
+    "│発信管理/│SNS管理/│X管理/X投稿：ダース·マン/04│X投稿：こあ🐨/▦│瞑想Log.canvas",
+    "│自己管理術/│OS管理/│デバイス別/│Android/✅️│Macrodroid/✅️│🔧：「写真フォルダリング」/▦│🔧：「写真フォルダリング」.canvas",
     "│自己管理術/│OS管理/│プラットフォーム別/│マルチ・ブレイン/│Google/│WorkSpace/🔎│Chrome/🦾│拡張機能/マイChrome拡張機能アプリ/▦│マイChrome拡張機能アプリ.canvas",
+    "│自己管理術/│OS管理/│デバイス別/│Android/│Android.md",
+    "│自己管理術/│OS管理/│デバイス別/│Android/✅️│Macrodroid/✅️│🔧：「写真フォルダリング」/無題のファイル.md",
+    "│自己管理術/│OS管理/│デバイス別/│Android/✅️│Macrodroid/✅️│🔧：「写真フォルダリング」",
+    "│自己管理術/│OS管理/│デバイス別/│Android/✅️│Macrodroid/無題のファイル.md",
+    "│自己管理術/│OS管理/│デバイス別/│Android/✅️│Macrodroid",
+    "│自己管理術/│OS管理/│プラットフォーム別/│マルチ・ブレイン/│Google/│WorkSpace/🄶│Gemini/▦：「DSC：DFB構想」.canvas",
     "│自己管理術/│OS管理/│プラットフォーム別/│マルチ・ブレイン/│Google/│WorkSpace/🔎│Chrome/🦾│拡張機能/マイChrome拡張機能アプリ/🄶：「マイChrome拡張機能」.md"
   ]
 }

@@ -1,0 +1,81 @@
+name: Google Drive Mirror Sync
+
+on:
+  schedule:
+    # 毎日 04:30 JST（UTC 19:30）に定期実行
+    - cron: '30 19 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'ドライラン実行（true: テスト確認のみで変更なし / false: Google Drive へ実際に同期）'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gdrive-mirror-sync
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install rclone
+        run: |
+          curl -fsSL https://rclone.org/install.sh | sudo bash
+          rclone version
+
+      - name: Restore rclone config from Secret
+        env:
+          RCLONE_CONFIG_DATA: ${{ secrets.RCLONE_CONFIG_DATA }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${RCLONE_CONFIG_DATA}" ]]; then
+            echo "ERROR: GitHub Secret 'RCLONE_CONFIG_DATA' が未設定です。" >&2
+            echo "Settings -> Secrets and variables -> Actions に rclone.conf の内容を登録してください。" >&2
+            exit 1
+          fi
+          umask 077
+          mkdir -p "${HOME}/.config/rclone"
+          printf '%s\n' "${RCLONE_CONFIG_DATA}" > "${HOME}/.config/rclone/rclone.conf"
+          chmod 600 "${HOME}/.config/rclone/rclone.conf"
+          echo "rclone.conf を一時ディレクトリへ復元しました（内容は非表示）。"
+
+      - name: Run Google Drive Mirror Sync
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          RCLONE_REMOTE: gdrive
+          TARGET_DIR: ObsidianVault_Sync
+        run: |
+          set -euo pipefail
+          if [[ "${EVENT_NAME}" == "schedule" ]]; then
+            export DRY_RUN="false"
+          elif [[ "${INPUT_DRY_RUN}" == "false" ]]; then
+            export DRY_RUN="false"
+          else
+            export DRY_RUN="true"
+          fi
+          bash apps/gdrive_mirror/sync.sh
+
+      - name: Cleanup rclone config
+        if: always()
+        run: |
+          CONF_PATH="${HOME}/.config/rclone/rclone.conf"
+          if [[ -f "${CONF_PATH}" ]]; then
+            if command -v shred >/dev/null 2>&1; then
+              shred -u "${CONF_PATH}"
+            else
+              rm -f "${CONF_PATH}"
+            fi
+          fi
+          rmdir "${HOME}/.config/rclone" 2>/dev/null || true
+          echo "一時復元した rclone.conf を破棄しました。"

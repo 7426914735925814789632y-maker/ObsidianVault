@@ -1,0 +1,6 @@
+# rclone 除外リスト（--exclude-from 用）
+# 同期対象から除外するディレクトリ・ファイル
+.git/**
+.obsidian/**
+apps/**
+.github/**

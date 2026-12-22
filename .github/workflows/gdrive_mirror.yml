@@ -1,14 +1,22 @@
 name: Google Drive Mirror Sync
 
 on:
-  # セクション①改修完了後に再有効化（4時間暴走防止のため一時停止中）
+  # セクション①（案B）初回補完と mode: diff 動作確認が完了した後に再有効化
   # schedule:
   #   # 毎日 04:30 JST（UTC 19:30）に定期実行
   #   - cron: '30 19 * * *'
   workflow_dispatch:
     inputs:
+      mode:
+        description: '同期モード（diff: Git差分同期 / bootstrap: 初回未同期分の分割補完・最大15分）'
+        required: true
+        default: diff
+        type: choice
+        options:
+          - diff
+          - bootstrap
       dry_run:
-        description: 'ドライラン実行（true: テスト確認のみで変更なし / false: Google Drive へ実際に同期）'
+        description: 'ドライラン実行（true: テスト確認のみで転送・削除・状態更新なし / false: Google Drive へ実際に反映）'
         required: false
         default: true
         type: boolean
@@ -28,6 +36,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # Git差分同期（last_synced_commit..HEAD）のため全履歴を取得
+          fetch-depth: 0
 
       - name: Install rclone
         run: |
@@ -53,17 +64,22 @@ jobs:
       - name: Run Google Drive Mirror Sync
         env:
           EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           RCLONE_REMOTE: gdrive
           TARGET_DIR: ObsidianVault_Sync
         run: |
           set -euo pipefail
           if [[ "${EVENT_NAME}" == "schedule" ]]; then
-            export DRY_RUN="false"
-          elif [[ "${INPUT_DRY_RUN}" == "false" ]]; then
+            export SYNC_MODE="diff"
             export DRY_RUN="false"
           else
-            export DRY_RUN="true"
+            export SYNC_MODE="${INPUT_MODE:-diff}"
+            if [[ "${INPUT_DRY_RUN}" == "false" ]]; then
+              export DRY_RUN="false"
+            else
+              export DRY_RUN="true"
+            fi
           fi
           bash apps/gdrive_mirror/sync.sh
 

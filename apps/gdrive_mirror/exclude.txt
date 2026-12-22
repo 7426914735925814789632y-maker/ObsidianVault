@@ -1,21 +1,4 @@
-# rclone 除外リスト（--exclude-from 用）
-# 階層を問わず除外するディレクトリ・ファイル
+# rclone / 差分プランナー共通 除外リスト
+# GitHubリポジトリ全体をバックアップ対象とし、Git内部データとDrive側同期状態フォルダのみ除外する
 .git/**
-.obsidian/**
-*.zip
-
-# リポジトリ直下のみ除外するディレクトリ（先頭 / でルート固定し Mainストレージ 配下の同名フォルダを保護）
-/apps/**
-/.github/**
-/.devcontainer/**
-/scripts/**
-/ToolBox/**
-
-# リポジトリ直下の管理ファイル（先頭 / でルート固定し Mainストレージ 配下の README.md 等を保護）
-/Obsidianメイン.zip
-/GEMINI.md
-/SETUP_GUIDE.md
-/SYSTEM_INDEX.md
-/README.md
-/.gitignore
-/.ttxfolder
+/_sync_state/**

@@ -101,11 +101,13 @@ fi
 echo "[事前チェック] OK: 除外対象（.git/, .obsidian/, apps/, .github/）は同期対象から除外されています。"
 
 # 5. rclone sync オプション構築
-# - --drive-use-trash      : 完全削除を禁止し、差分削除分をゴミ箱送りにする
-# - --checksum             : GitHub Actions checkout 時の mtime 変化による無駄な再同期を防ぐ
-# - --create-empty-src-dirs: 空ディレクトリも含め元フォルダ階層を維持する
-# - --fast-list            : Google Drive の一覧取得 API 呼び出しを削減して高速化
-# - --tpslimit / retries   : Google Drive API のレート制限超過を緩和・自動リトライ
+# - --drive-use-trash       : 完全削除を禁止し、差分削除分をゴミ箱送りにする
+# - --checksum              : GitHub Actions checkout 時の mtime 変化による無駄な再同期を防ぐ
+# - --no-update-dir-modtime : checkout ごとに全フォルダへ SetModTime 書込が暴発するのを防ぐ
+# - --no-update-modtime     : チェックサム一致ファイルへの不要な mtime 更新書込を防ぐ
+# - --create-empty-src-dirs : 空ディレクトリも含め元フォルダ階層を維持する
+# - --fast-list             : Google Drive の一覧取得 API 呼び出しを削減して高速化
+# - --tpslimit / retries    : Google Drive API のレート制限超過を緩和・自動リトライ
 # 注意: -vv（デバッグログ）は認証ヘッダ等が出力される恐れがあるため使用しない
 RCLONE_ARGS=(
   sync
@@ -114,6 +116,8 @@ RCLONE_ARGS=(
   --exclude-from "${EXCLUDE_FILE}"
   --drive-use-trash
   --checksum
+  --no-update-dir-modtime
+  --no-update-modtime
   --create-empty-src-dirs
   --fast-list
   --transfers 4

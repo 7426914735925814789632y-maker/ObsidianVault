@@ -21,7 +21,7 @@ Gemini CLI は開発作業の開始時に本ファイルを確認し、完了時
 | ObsidianVault自動整理（✅️フォルダ自動整理統合） | `✅️` / `✅` 付きフォルダの自動ノート作成・リネームおよび Vault 内プロパティ自動整理（push時＋毎日JST 03:00定期実行） | `.github/scripts/auto_organize.py`, `.github/workflows/organize.yml` | `[DONE]` | なし（GitHub Actions 自動実行） | 2026-12-14 |
 | YouTubeコメントMarkdown出力ツール | APIキー不要（`youtube-comment-downloader`）でYouTube動画のコメント全件を親子階層構造つき `.md` ファイルに保存するPython CLIツール | `apps/youtube-comment-exporter/` | `[DONE]` | なし（ローカルPython実行） | 2026-12-15 |
 | Obsidian Tab Clipper（Chromeサイドパネル拡張機能） | キーボード完結のタブ番号指定移動・切替（割り込み・入れ替え・ジャンプ・ピン留め保護）と、2段階ハイブリッド検索＋Gemini AI要約1行HTMLカード化（Geminiチャット規格化タイトル保持対応）＋GitHub直接追記を行うビルド不要MV3 Chrome拡張機能 | `apps/obsidian-tab-clipper/` | `[DONE]` | なし（GitHub Contents/Trees API・Gemini API・`chrome.storage.local`） | 2026-12-19 |
-| gdrive_mirror（システム①：MD同期） | `rclone sync`（`--drive-use-trash`・`--checksum`）でVaultのフォルダ階層を維持したままGoogle Driveマイドライブ直下 `ObsidianVault_Sync/` へミラーリング（毎日04:30 JST定期実行＋手動ドライラン対応） | `apps/gdrive_mirror/`, `.github/workflows/gdrive_mirror.yml` | `[WIP]` | なし（GitHub Actions・Google Drive `rclone` リモート `gdrive`・Secret `RCLONE_CONFIG_DATA`） | 2026-12-20 |
+| gdrive_mirror（システム①：MD同期） | `rclone sync`（`--drive-use-trash`・`--checksum`・`--no-update-dir-modtime`・`--no-update-modtime`）でVaultのフォルダ階層を維持したままGoogle Driveマイドライブ直下 `ObsidianVault_Sync/` へミラーリング（暴走防止のため `timeout-minutes: 20` 化・定期実行一時停止中／案B・Git差分同期へ移行予定） | `apps/gdrive_mirror/`, `.github/workflows/gdrive_mirror.yml` | `[WIP]` | なし（GitHub Actions・Google Drive `rclone` リモート `gdrive`・Secret `RCLONE_CONFIG_DATA`） | 2026-12-22 |
 
 ---
 
@@ -42,11 +42,11 @@ Gemini CLI は開発作業の開始時に本ファイルを確認し、完了時
 - **注意事項・引き継ぎメモ：** ChromeOS では Google Drive 固定フォルダへ配置して「オフライン利用可」ON にし、`chrome://extensions/` から読み込む。GitHub PAT・Gemini APIキーは端末ローカル（`chrome.storage.local`）のみに保存。DFB 当日パス定数は `date-path.js` に切り出し済み（月フォルダは実リポジトリ準拠のゼロ埋めなし `〔M月〕`）。Gemini チャット保存時は `tab.title` / `document.title` / ページ内選択中タイトルから末尾サフィックスのみ除去し、汎用名のみの場合は従来のAIタイトル生成へフォールバックする。
 
 ### `gdrive_mirror`
-- **概要：** Vault（リポジトリ）のフォルダ階層を維持したまま、Google Drive マイドライブ直下 `ObsidianVault_Sync/` へ `rclone sync`（`--drive-use-trash`・`--checksum`）でミラーリングするシステム①。`.git/**`・`.obsidian/**`・`apps/**`・`.github/**` を自動除外し、毎日 04:30 JST（`cron: '30 19 * * *'`）の定期実行と手動実行（`workflow_dispatch`・既定 `dry_run: true`）のみで稼働する（`push` 連動なし）。
+- **概要：** Vault（リポジトリ）のフォルダ階層を維持したまま、Google Drive マイドライブ直下 `ObsidianVault_Sync/` へ `rclone sync`（`--drive-use-trash`・`--checksum`・`--no-update-dir-modtime`・`--no-update-modtime`）でミラーリングするシステム①。`.git/**`・`.obsidian/**`・`*.zip`・ルート直下の管理ファイル／作業ディレクトリを除外。
 - **配置場所：** `apps/gdrive_mirror/`（`sync.sh`, `exclude.txt`, `README.md`）、`.github/workflows/gdrive_mirror.yml`
-- **ステータス：** `[WIP]`（スクリプト・ワークフロー作成＆ローカル `rclone` 実機検証完了。ユーザーの rclone 認証・Secret `RCLONE_CONFIG_DATA` 登録・GitHub への Push およびドライラン／初回同期テスト待ち）
+- **ステータス：** `[WIP]`（2026-12-22 緊急安全化完了：`timeout-minutes: 20` 化、`on.schedule` 一時停止、`--no-update-dir-modtime` / `--no-update-modtime` 追加、不要物除外反映済み。次ステップで案B・Git差分同期方式へ移行予定）
 - **連携先（GAS Script ID / Spreadsheet）：** なし（Google Drive `rclone` リモート名：`gdrive`／GitHub Actions Secret：`RCLONE_CONFIG_DATA`）
-- **注意事項・引き継ぎメモ：** 認証設定 `rclone.conf` は GitHub Actions 実行時のみ `~/.config/rclone/rclone.conf` へ復元し、ジョブ終了時（`if: always()`）に破棄する。Secret 名 `RCLONE_CONFIG_DATA` とリモート名 `gdrive` はセクション②（`apps/ai_vault_sync/`）でも再利用可能。
+- **注意事項・引き継ぎメモ：** 認証設定 `rclone.conf` は GitHub Actions 実行時のみ `~/.config/rclone/rclone.conf` へ復元し、ジョブ終了時（`if: always()`）に破棄する。Secret 名 `RCLONE_CONFIG_DATA` とリモート名 `gdrive` はセクション②（`apps/ai_vault_sync/`）でも再利用可能。定期実行は案B（Git差分同期）改修＆初回補完完了後に再有効化すること。
 
 ### `<ツール名>`
 - **概要：** 

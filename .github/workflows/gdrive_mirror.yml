@@ -1,18 +1,20 @@
 name: Google Drive Mirror Sync
 
 on:
-  # セクション①（案B）初回補完と mode: diff 動作確認が完了した後に再有効化
-  # schedule:
-  #   # 毎日 04:30 JST（UTC 19:30）に定期実行
-  #   - cron: '30 19 * * *'
+  # bootstrap を放置で自動消化するため一時的に1日4回実行
+  # ※ bootstrap 100%完了後は '30 19 * * *'（毎日 04:30 JST の1日1回）へ戻す予定
+  schedule:
+    # 04:30 / 10:30 / 16:30 / 22:30 JST（UTC 19:30 / 01:30 / 07:30 / 13:30）
+    - cron: '30 19,1,7,13 * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: '同期モード（diff: Git差分同期 / bootstrap: 初回未同期分の分割補完・最大15分）'
+        description: '同期モード（auto: 未完了ならbootstrap・完了済みならdiffを自動判定 / diff: Git差分同期 / bootstrap: 初回未同期分の分割補完・最大15分）'
         required: true
-        default: diff
+        default: auto
         type: choice
         options:
+          - auto
           - diff
           - bootstrap
       dry_run:
@@ -71,10 +73,10 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "${EVENT_NAME}" == "schedule" ]]; then
-            export SYNC_MODE="diff"
+            export SYNC_MODE="auto"
             export DRY_RUN="false"
           else
-            export SYNC_MODE="${INPUT_MODE:-diff}"
+            export SYNC_MODE="${INPUT_MODE:-auto}"
             if [[ "${INPUT_DRY_RUN}" == "false" ]]; then
               export DRY_RUN="false"
             else

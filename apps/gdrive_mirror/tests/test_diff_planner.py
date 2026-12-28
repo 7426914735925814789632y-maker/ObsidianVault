@@ -389,6 +389,82 @@ sys.exit(0)
         self.assertFalse((state_dir / "bootstrap_last_path.txt").exists())
         self.assertFalse((state_dir / "last_synced_commit.txt").exists())
 
+    def test_auto_mode_switches_between_bootstrap_and_diff(self) -> None:
+        state_dir = self.tmp / "remote_state_auto"
+        state_dir.mkdir()
+        log_file = self.tmp / "rclone_auto.jsonl"
+        fake_bin = self._create_stub_rclone(state_dir, log_file)
+
+        env = os.environ.copy()
+        env["PATH"] = f"{fake_bin}:{env['PATH']}"
+        env["SOURCE_DIR"] = str(self.repo)
+        env["EXCLUDE_FILE"] = str(EXCLUDE_TXT)
+        env["BOOTSTRAP_CHUNK_SIZE"] = "5"
+
+        # 1. last_synced_commit.txt 未存在 + --mode auto --dry-run -> bootstrap を自動選択し状態更新なし
+        proc_auto_boot_dry = subprocess.run(
+            ["bash", str(SYNC_SH), "--mode", "auto", "--dry-run"],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("mode: bootstrap", proc_auto_boot_dry.stdout)
+        self.assertIn("ドライランのため最初の1チャンク", proc_auto_boot_dry.stdout)
+        self.assertFalse((state_dir / "last_synced_commit.txt").exists())
+
+        # 2. last_synced_commit.txt 未存在 + --mode auto --execute -> bootstrap 完走し last_synced_commit.txt を作成
+        log_file.unlink()
+        proc_auto_boot_exec = subprocess.run(
+            ["bash", str(SYNC_SH), "--mode", "auto", "--execute"],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("mode: bootstrap", proc_auto_boot_exec.stdout)
+        self.assertIn("初回補完 100% 完了", proc_auto_boot_exec.stdout)
+        self.assertEqual(
+            (state_dir / "last_synced_commit.txt").read_text(encoding="utf-8").strip(),
+            self.head_sha,
+        )
+
+        # 3. last_synced_commit.txt を base_sha に戻し --mode auto --dry-run -> diff を自動選択（削除・更新なし）
+        (state_dir / "last_synced_commit.txt").write_text(self.base_sha + "\n", encoding="utf-8")
+        log_file.unlink()
+        proc_auto_diff_dry = subprocess.run(
+            ["bash", str(SYNC_SH), "--mode", "auto", "--dry-run"],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("mode: diff", proc_auto_diff_dry.stdout)
+        self.assertIn("ドライラン完了", proc_auto_diff_dry.stdout)
+        calls_dry = [json.loads(l) for l in log_file.read_text(encoding="utf-8").splitlines()]
+        self.assertNotIn("deletefile", [c[0] for c in calls_dry])
+        self.assertNotIn("rcat", [c[0] for c in calls_dry])
+        self.assertEqual(
+            (state_dir / "last_synced_commit.txt").read_text(encoding="utf-8").strip(),
+            self.base_sha,
+        )
+
+        # 4. last_synced_commit.txt 存在 + --mode auto --execute -> diff を自動実行して HEAD へ更新
+        log_file.unlink()
+        proc_auto_diff_exec = subprocess.run(
+            ["bash", str(SYNC_SH), "--mode", "auto", "--execute"],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("mode: diff", proc_auto_diff_exec.stdout)
+        self.assertIn("同期完了", proc_auto_diff_exec.stdout)
+        self.assertEqual(
+            (state_dir / "last_synced_commit.txt").read_text(encoding="utf-8").strip(),
+            self.head_sha,
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

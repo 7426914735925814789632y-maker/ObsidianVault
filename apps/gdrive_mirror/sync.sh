@@ -5,7 +5,11 @@ set -euo pipefail
 # ObsidianVault -> Google Drive 案B（Git差分同期 ＋ 分割初回補完）スクリプト
 #
 # 機能:
-#   - モード1: diff（通常運用・schedule時既定）
+#   - モード0: auto（schedule時・手動時既定）
+#       Google Drive 側の _sync_state/last_synced_commit.txt の有無を確認し、
+#       未存在なら bootstrap（最大15分枠・途中セーブ）、存在すれば diff（Git差分同期）を
+#       自動判定して実行する。
+#   - モード1: diff（通常運用・Git差分同期）
 #       Google Drive 側の _sync_state/last_synced_commit.txt から前回コミットを取得し、
 #       git diff --name-status -z で抽出した変更・追加・削除・リネーム分だけを
 #       ピンポイント転送（--files-from-raw + --no-traverse）＆ゴミ箱送り削除する。
@@ -21,7 +25,7 @@ set -euo pipefail
 #       - 機密情報（rclone.conf の内容やトークン等）は一切出力しない（-vv 禁止）。
 #
 # 環境変数（任意上書き）:
-#   SYNC_MODE                  : "diff" または "bootstrap"（既定: diff）
+#   SYNC_MODE                  : "auto" / "diff" / "bootstrap"（既定: auto）
 #   DRY_RUN                    : "true" または "false"（既定: true）
 #   RCLONE_REMOTE              : rclone リモート名（既定: gdrive）
 #   TARGET_DIR                 : Google Drive 側コピー先フォルダ名（既定: ObsidianVault_Sync）
@@ -36,7 +40,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 PLANNER="${SCRIPT_DIR}/diff_planner.py"
 
-SYNC_MODE="${SYNC_MODE:-diff}"
+SYNC_MODE="${SYNC_MODE:-auto}"
 DRY_RUN="${DRY_RUN:-true}"
 RCLONE_REMOTE="${RCLONE_REMOTE:-gdrive}"
 TARGET_DIR="${TARGET_DIR:-ObsidianVault_Sync}"
@@ -53,7 +57,7 @@ LAST_COMMIT_FILE="last_synced_commit.txt"
 BOOT_BASE_FILE="bootstrap_base_commit.txt"
 BOOT_CURSOR_FILE="bootstrap_last_path.txt"
 
-# 引数解析（--mode diff|bootstrap, --dry-run, --execute）
+# 引数解析（--mode auto|diff|bootstrap, --dry-run, --execute）
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run)
@@ -66,7 +70,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --mode)
       if [[ $# -lt 2 ]]; then
-        echo "ERROR: --mode には diff または bootstrap を指定してください。" >&2
+        echo "ERROR: --mode には auto / diff / bootstrap のいずれかを指定してください。" >&2
         exit 1
       fi
       SYNC_MODE="$2"
@@ -74,7 +78,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     *)
       echo "ERROR: 未知の引数です: $1" >&2
-      echo "使用方法: $0 [--mode diff|bootstrap] [--dry-run | --execute]" >&2
+      echo "使用方法: $0 [--mode auto|diff|bootstrap] [--dry-run | --execute]" >&2
       exit 1
       ;;
   esac
@@ -86,8 +90,8 @@ if [[ "${DRY_RUN}" != "true" && "${DRY_RUN}" != "false" ]]; then
   exit 1
 fi
 
-if [[ "${SYNC_MODE}" != "diff" && "${SYNC_MODE}" != "bootstrap" ]]; then
-  echo "ERROR: SYNC_MODE は 'diff' または 'bootstrap' を指定してください（指定値: '${SYNC_MODE}'）" >&2
+if [[ "${SYNC_MODE}" != "auto" && "${SYNC_MODE}" != "diff" && "${SYNC_MODE}" != "bootstrap" ]]; then
+  echo "ERROR: SYNC_MODE は 'auto' / 'diff' / 'bootstrap' のいずれかを指定してください（指定値: '${SYNC_MODE}'）" >&2
   exit 1
 fi
 
@@ -238,13 +242,19 @@ echo "=========================================="
 # モード1: diff（Git 差分同期）
 # ==============================================================================
 run_diff_mode() {
-  echo "[diff] Google Drive から前回同期コミットを取得しています..."
-  local base_sha
-  base_sha="$(read_state_file "${LAST_COMMIT_FILE}")"
+  local preloaded_base_sha="${1:-}"
+  local base_sha=""
+
+  if [[ -n "${preloaded_base_sha}" ]]; then
+    base_sha="${preloaded_base_sha}"
+  else
+    echo "[diff] Google Drive から前回同期コミットを取得しています..."
+    base_sha="$(read_state_file "${LAST_COMMIT_FILE}")"
+  fi
 
   if [[ -z "${base_sha}" ]]; then
     echo "ERROR: ${STATE_REMOTE_DIR}/${LAST_COMMIT_FILE} が見つかりません。" >&2
-    echo "初回補完が未完了のため、先に手動実行で mode: bootstrap（dry_run: false）を完了してください。" >&2
+    echo "初回補完が未完了のため、先に mode: auto または mode: bootstrap（dry_run: false）を完了してください。" >&2
     exit 1
   fi
 
@@ -458,12 +468,25 @@ run_bootstrap_mode() {
     echo "=========================================="
     echo "[bootstrap] 初回補完 100% 完了！"
     echo "[bootstrap] ${LAST_COMMIT_FILE} に基準コミット (${boot_base_sha}) を記録しました。"
-    echo "[bootstrap] 次は mode: diff（dry_run: true → false）で差分同期の動作確認を行ってください。"
+    echo "[bootstrap] 次回以降の mode: auto（定期実行）では自動的に mode: diff（Git差分同期）へ切り替わります。"
     echo "=========================================="
   fi
 }
 
-if [[ "${SYNC_MODE}" == "diff" ]]; then
+# ==============================================================================
+# モード解決（auto -> diff / bootstrap 自動判定）と実行
+# ==============================================================================
+if [[ "${SYNC_MODE}" == "auto" ]]; then
+  echo "[auto] ${STATE_REMOTE_DIR}/${LAST_COMMIT_FILE} の存在を確認しています..."
+  AUTO_BASE_SHA="$(read_state_file "${LAST_COMMIT_FILE}")"
+  if [[ -n "${AUTO_BASE_SHA}" ]]; then
+    echo "[auto] ${LAST_COMMIT_FILE} を検出しました（${AUTO_BASE_SHA}） -> mode: diff（Git差分同期）で実行します。"
+    run_diff_mode "${AUTO_BASE_SHA}"
+  else
+    echo "[auto] ${LAST_COMMIT_FILE} が未存在です -> mode: bootstrap（初回分割補完・最大15分枠）で実行します。"
+    run_bootstrap_mode
+  fi
+elif [[ "${SYNC_MODE}" == "diff" ]]; then
   run_diff_mode
 else
   run_bootstrap_mode

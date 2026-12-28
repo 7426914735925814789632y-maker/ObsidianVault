@@ -4,7 +4,10 @@
 
 ---
 
-## 特長と安全設計（案B：Git差分同期方式）
+## 特長と安全設計（案B：Git差分同期 ＋ 自動消化モード）
+- **自動モード判定（`mode: auto`・`schedule` 時既定）**：
+  - Google Drive 側の `ObsidianVault_Sync/_sync_state/last_synced_commit.txt` の有無を自動チェックし、未存在なら `bootstrap`（最大15分枠・途中セーブ）、存在すれば `diff`（Git差分同期・数分で完了）を自動選択します。
+  - 初回補完の残りも定期スケジュールで放置消化でき、100% 完了した次回からは自動で差分同期へ切り替わります。
 - **高速・低API負荷の差分同期（`mode: diff`）**：
   - Google Drive 側の `ObsidianVault_Sync/_sync_state/last_synced_commit.txt` に前回同期済みコミット SHA を保持します（リポジトリへの自動コミットなし／スマホ Termux 等との競合ゼロ）。
   - `git diff --name-status -z` で追加・変更・削除・リネームのみ抽出し、日本語・絵文字・空白・記号を含むパスも完全対応します。
@@ -25,27 +28,25 @@
 ## ファイル構成
 | ファイル | 役割 |
 | :--- | :--- |
-| `apps/gdrive_mirror/sync.sh` | 案B（`diff` / `bootstrap`）同期オーケストレーションスクリプト |
+| `apps/gdrive_mirror/sync.sh` | 案B（`auto` / `diff` / `bootstrap`）同期オーケストレーションスクリプト |
 | `apps/gdrive_mirror/diff_planner.py` | Git 差分抽出・チャンク分割・保護パス検証（Python 標準ライブラリのみ） |
 | `apps/gdrive_mirror/exclude.txt` | 最小除外リスト（`.git/**`, `/_sync_state/**`） |
-| `apps/gdrive_mirror/tests/test_diff_planner.py` | ローカル自動テスト（日本語/絵文字/空白/削除/リネーム/ドライラン保護） |
-| `.github/workflows/gdrive_mirror.yml` | GitHub Actions ワークフロー（`timeout-minutes: 20`／手動実行対応） |
+| `apps/gdrive_mirror/tests/test_diff_planner.py` | ローカル自動テスト（`auto` 自動判定・日本語/絵文字/空白/削除/リネーム/ドライラン保護） |
+| `.github/workflows/gdrive_mirror.yml` | GitHub Actions ワークフロー（`timeout-minutes: 20`・重複防止 `concurrency`・暫定1日4回定期実行＋手動実行対応） |
 
 ---
 
-## 初回補完・運用手順（GitHub Actions）
+## 自動消化・運用手順（GitHub Actions）
 
-### 1. 初回補完（`mode: bootstrap`）
-1. GitHub リポジトリ上部タブ **Actions** → 左メニュー **Google Drive Mirror Sync** を開く
-2. **Run workflow** をクリック
-3. 初回テスト確認：`mode: bootstrap`、`dry_run: true` で実行し、ログに先頭チャンクの検証結果が出ることを確認
-4. 本番補完：`mode: bootstrap`、`dry_run: false` で実行
-5. 1回最大15分で安全に区切られて緑（成功）で終了するので、ログ末尾に **`初回補完 100% 完了！`** が出るまで繰り返し **Run workflow（`mode: bootstrap`, `dry_run: false`）** を実行
+### 1. 定期スケジュールによる自動消化（`mode: auto`）
+- `.github/workflows/gdrive_mirror.yml` の `schedule` は `bootstrap` 完了まで暫定で **1日4回（04:30 / 10:30 / 16:30 / 22:30 JST = `30 19,1,7,13 * * *`）** で自動実行されます。
+- `schedule` 実行時は `mode: auto` / `dry_run: false` で動作し、`last_synced_commit.txt` が未存在の間は `bootstrap`（最大15分枠・途中セーブ）を自動継続、100% 完了後は自動的に `mode: diff` へ移行します。
+- `bootstrap` 100% 完了および `diff` 稼働確認後、`schedule` の cron を `30 19 * * *`（毎日 04:30 JST の1日1回）へ戻します。
 
-### 2. 差分同期の動作確認（`mode: diff`）
-1. `bootstrap` 完了後、**Run workflow** で `mode: diff`、`dry_run: true` を実行して差分抽出を確認
-2. 問題なければ `mode: diff`、`dry_run: false` を実行し、数分で完了することを確認
-3. 確認完了後、`.github/workflows/gdrive_mirror.yml` の `schedule`（毎日 04:30 JST）のコメントアウトを解除して定期実行を再有効化
+### 2. 手動実行（`workflow_dispatch`）
+1. GitHub リポジトリ上部タブ **Actions** → 左メニュー **Google Drive Mirror Sync** → **Run workflow**
+2. `mode` は `auto`（既定）/ `diff` / `bootstrap` から選択、`dry_run` は既定 `true`（テスト確認のみ）
+3. 本番反映したい場合のみ `dry_run: false` を選んで実行
 
 ---
 
